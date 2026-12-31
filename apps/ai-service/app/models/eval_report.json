@@ -1,0 +1,10 @@
+{
+  "model_version": "tfidf-bilingual-civic-v1",
+  "dataset_total_samples": 224,
+  "num_categories": 16,
+  "train_samples": 168,
+  "test_samples": 56,
+  "held_out_accuracy": 0.875,
+  "held_out_macro_f1": 0.8688,
+  "note": "Measured strictly on held-out 25% stratified split of curated bilingual seed corpus."
+}

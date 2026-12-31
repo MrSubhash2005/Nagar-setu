@@ -1,0 +1,52 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+*.egg-info/
+.pytest_cache/
+
+# Environment variables & secrets (NEVER COMMIT)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+apps/api/.env
+apps/web/.env
+apps/ai-service/.env
+scripts/setup-admin/.bootstrap-credentials.txt
+**/scripts/setup-admin/.bootstrap-credentials.txt
+
+# Build outputs
+dist/
+build/
+.vite/
+*.tsbuildinfo
+
+# Local development database & private storage
+.local-pg/
+backups/
+apps/api/storage/
+*.log
+npm-debug.log*
+
+# Test artifacts
+playwright-report/
+test-results/
+coverage/
+.nyc_output/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json

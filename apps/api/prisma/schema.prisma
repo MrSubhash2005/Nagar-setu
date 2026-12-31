@@ -1,0 +1,1039 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum UserRoleType {
+  CITIZEN
+  AUTHORITY
+  DISTRICT_ADMIN
+  SUPER_ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  PENDING_VERIFICATION
+  PENDING_APPROVAL
+  SUSPENDED
+  REVOKED
+}
+
+enum AreaType {
+  URBAN
+  RURAL
+}
+
+enum VerificationStatus {
+  VERIFIED
+  VERIFICATION_REQUIRED
+  OUTDATED
+}
+
+enum OfficerApprovalStatus {
+  DIRECTORY_ONLY
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+  SUSPENDED
+  REVOKED
+}
+
+enum InvitationStatus {
+  PENDING
+  REDEEMED
+  APPROVED
+  REJECTED
+  REVOKED
+  EXPIRED
+}
+
+enum AuthorityRequestStatus {
+  PENDING
+  UNDER_REVIEW
+  INFO_REQUESTED
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+enum ComplaintStatus {
+  SUBMITTED
+  RECEIVED
+  ASSIGNED
+  IN_PROGRESS
+  AWAITING_INFORMATION
+  RESOLVED
+  CITIZEN_FEEDBACK
+  CLOSED
+  REOPENED
+  ESCALATED
+  TRANSFERRED
+  REJECTED
+}
+
+enum PriorityLevel {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum EmailDeliveryStatus {
+  PENDING
+  SENT
+  FAILED
+  RETRYING
+  SKIPPED_UNCONFIGURED
+}
+
+model User {
+  id                     String       @id @default(cuid())
+  email                  String       @unique
+  mobile                 String?      @unique
+  passwordHash           String       @map("password_hash")
+  primaryRole            UserRoleType @default(CITIZEN) @map("primary_role")
+  status                 UserStatus   @default(PENDING_VERIFICATION)
+  emailVerifiedAt        DateTime?    @map("email_verified_at")
+  preferredLanguage      String       @default("en") @map("preferred_language")
+  districtId             String?      @map("district_id")
+  departmentId           String?      @map("department_id")
+  failedLoginAttempts    Int          @default(0) @map("failed_login_attempts")
+  lockedUntil            DateTime?    @map("locked_until")
+  lastLoginAt            DateTime?    @map("last_login_at")
+  createdAt              DateTime     @default(now()) @map("created_at")
+  updatedAt              DateTime     @updatedAt @map("updated_at")
+
+  district               District?                 @relation(fields: [districtId], references: [id])
+  department             Department?               @relation(fields: [departmentId], references: [id])
+  profile                UserProfile?
+  userRoles              UserRole[]
+  officerRecord          Officer?                  @relation("OfficerUser")
+  sessions               Session[]
+  passwordResetTokens    PasswordResetToken[]
+  emailVerificationTokens EmailVerificationToken[]
+  complaintsSubmitted    Complaint[]               @relation("CitizenComplaints")
+  assignmentsReceived    ComplaintAssignment[]     @relation("AssignedToOfficer")
+  assignmentsGiven       ComplaintAssignment[]     @relation("AssignedByActor")
+  statusChanges          ComplaintStatusHistory[]
+  messagesSent           ComplaintMessage[]
+  attachmentsUploaded    ComplaintAttachment[]
+  notifications          Notification[]
+  feedbackGiven          Feedback[]
+  aiConversations        AiConversation[]
+  auditLogs              AuditLog[]
+  invitationsCreated       AuthorityInvitation[]     @relation("InvitationsCreated")
+  invitationsRedeemed      AuthorityInvitation[]     @relation("InvitationsRedeemed")
+  invitationsRevoked       AuthorityInvitation[]     @relation("InvitationsRevoked")
+  reviewedAuthorityRequests AuthorityAccessRequest[] @relation("ReviewedAuthorityRequests")
+  escalationsTriggered   EscalationHistory[]
+  abuseReportsFiled      AbuseReport[]             @relation("AbuseReporter")
+  abuseReportsTargeted   AbuseReport[]             @relation("AbuseTarget")
+
+  @@index([districtId, primaryRole])
+  @@index([status])
+  @@map("users")
+}
+
+model UserProfile {
+  id              String   @id @default(cuid())
+  userId          String   @unique @map("user_id")
+  fullName        String   @map("full_name")
+  address         String?
+  locality        String?
+  wardOrVillage   String?  @map("ward_or_village")
+  avatarPath      String?  @map("avatar_path")
+  designation     String?
+  employeeId      String?  @map("employee_id")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_profiles")
+}
+
+model Role {
+  id          String       @id @default(cuid())
+  name        String       @unique
+  displayName String       @map("display_name")
+  description String?
+  isSystem    Boolean      @default(true) @map("is_system")
+  createdAt   DateTime     @default(now()) @map("created_at")
+
+  permissions Permission[]
+  userRoles   UserRole[]
+  invitations AuthorityInvitation[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id          String   @id @default(cuid())
+  roleId      String   @map("role_id")
+  code        String
+  description String?
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, code])
+  @@map("permissions")
+}
+
+model UserRole {
+  id         String   @id @default(cuid())
+  userId     String   @map("user_id")
+  roleId     String   @map("role_id")
+  districtId String?  @map("district_id")
+  assignedAt DateTime @default(now()) @map("assigned_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, roleId])
+  @@map("user_roles")
+}
+
+model AdministrativeDivision {
+  id                String     @id @default(cuid())
+  code              String     @unique
+  nameEn            String     @map("name_en")
+  nameHi            String     @map("name_hi")
+  headquarters      String
+  commissionerEmail String?    @map("commissioner_email")
+  commissionerPhone String?    @map("commissioner_phone")
+  sourceUrl         String?    @map("source_url")
+  createdAt         DateTime   @default(now()) @map("created_at")
+  updatedAt         DateTime   @updatedAt @map("updated_at")
+
+  districts District[]
+
+  @@map("administrative_divisions")
+}
+
+model District {
+  id                     String             @id @default(cuid())
+  code                   String             @unique
+  slug                   String             @unique
+  nameEn                 String             @map("name_en")
+  nameHi                 String             @map("name_hi")
+  divisionId             String             @map("division_id")
+  isActive               Boolean            @default(true) @map("is_active")
+  urbanLocalBodyName     String?            @map("urban_local_body_name")
+  urbanLocalBodyType     String?            @map("urban_local_body_type")
+  introEn                String             @map("intro_en")
+  introHi                String             @map("intro_hi")
+  historyEn              String             @map("history_en")
+  historyHi              String             @map("history_hi")
+  officialPortalUrl      String             @map("official_portal_url")
+  municipalPortalUrl     String?            @map("municipal_portal_url")
+  collectorateAddress    String?            @map("collectorate_address")
+  dmEmail                String?            @map("dm_email")
+  dmPhone                String?            @map("dm_phone")
+  cdoEmail               String?            @map("cdo_email")
+  cdoPhone               String?            @map("cdo_phone")
+  helplineNumbers        Json?              @map("helpline_numbers")
+  importantLocations     Json?              @map("important_locations")
+  latitude               Float?
+  longitude              Float?
+  tehsilCountOfficial    Int?               @map("tehsil_count_official")
+  blockCountOfficial     Int?               @map("block_count_official")
+  gramPanchayatCount     Int?               @map("gram_panchayat_count")
+  verificationStatus     VerificationStatus @default(VERIFIED) @map("verification_status")
+  lastVerifiedDate       DateTime?          @map("last_verified_date")
+  createdAt              DateTime           @default(now()) @map("created_at")
+  updatedAt              DateTime           @updatedAt @map("updated_at")
+
+  division            AdministrativeDivision     @relation(fields: [divisionId], references: [id])
+  tehsils             Tehsil[]
+  blocks              Block[]
+  wards               Ward[]
+  gramPanchayats      GramPanchayat[]
+  departments         Department[]
+  jurisdictions       DepartmentJurisdiction[]
+  officers            Officer[]
+  invitations         AuthorityInvitation[]
+  authorityRequests   AuthorityAccessRequest[]
+  users               User[]
+  complaints          Complaint[]
+  sequences           ComplaintSequence[]
+  routingRules        RoutingRule[]
+  slaPolicies         SlaPolicy[]
+  tourismPlaces       TourismPlace[]
+  infoSources         OfficialInformationSource[]
+  auditLogs           AuditLog[]
+
+  @@index([divisionId])
+  @@map("districts")
+}
+
+model Tehsil {
+  id                 String             @id @default(cuid())
+  districtId         String             @map("district_id")
+  nameEn             String             @map("name_en")
+  nameHi             String             @map("name_hi")
+  sdmPhone           String?            @map("sdm_phone")
+  sdmEmail           String?            @map("sdm_email")
+  tehsildarPhone     String?            @map("tehsildar_phone")
+  sourceUrl          String?            @map("source_url")
+  verificationStatus VerificationStatus @default(VERIFIED) @map("verification_status")
+  createdAt          DateTime           @default(now()) @map("created_at")
+
+  district       District                 @relation(fields: [districtId], references: [id], onDelete: Cascade)
+  blocks         Block[]
+  gramPanchayats GramPanchayat[]
+  officers       Officer[]
+  complaints     Complaint[]
+  jurisdictions  DepartmentJurisdiction[]
+
+  @@unique([districtId, nameEn])
+  @@map("tehsils")
+}
+
+model Block {
+  id                 String             @id @default(cuid())
+  districtId         String             @map("district_id")
+  tehsilId           String?            @map("tehsil_id")
+  nameEn             String             @map("name_en")
+  nameHi             String             @map("name_hi")
+  bdoPhone           String?            @map("bdo_phone")
+  bdoEmail           String?            @map("bdo_email")
+  sourceUrl          String?            @map("source_url")
+  verificationStatus VerificationStatus @default(VERIFIED) @map("verification_status")
+  createdAt          DateTime           @default(now()) @map("created_at")
+
+  district       District                 @relation(fields: [districtId], references: [id], onDelete: Cascade)
+  tehsil         Tehsil?                  @relation(fields: [tehsilId], references: [id])
+  gramPanchayats GramPanchayat[]
+  officers       Officer[]
+  complaints     Complaint[]
+  jurisdictions  DepartmentJurisdiction[]
+
+  @@unique([districtId, nameEn])
+  @@map("blocks")
+}
+
+model Ward {
+  id                 String             @id @default(cuid())
+  districtId         String             @map("district_id")
+  wardNumber         String             @map("ward_number")
+  nameEn             String             @map("name_en")
+  nameHi             String             @map("name_hi")
+  zoneName           String?            @map("zone_name")
+  sourceUrl          String?            @map("source_url")
+  verificationStatus VerificationStatus @default(VERIFICATION_REQUIRED) @map("verification_status")
+  createdAt          DateTime           @default(now()) @map("created_at")
+
+  district      District                 @relation(fields: [districtId], references: [id], onDelete: Cascade)
+  complaints    Complaint[]
+  jurisdictions DepartmentJurisdiction[]
+
+  @@unique([districtId, wardNumber, nameEn])
+  @@map("wards")
+}
+
+model GramPanchayat {
+  id                 String             @id @default(cuid())
+  districtId         String             @map("district_id")
+  tehsilId           String?            @map("tehsil_id")
+  blockId            String?            @map("block_id")
+  nameEn             String             @map("name_en")
+  nameHi             String             @map("name_hi")
+  lgdCode            String?            @map("lgd_code")
+  sourceUrl          String?            @map("source_url")
+  verificationStatus VerificationStatus @default(VERIFICATION_REQUIRED) @map("verification_status")
+  createdAt          DateTime           @default(now()) @map("created_at")
+
+  district      District                 @relation(fields: [districtId], references: [id], onDelete: Cascade)
+  tehsil        Tehsil?                  @relation(fields: [tehsilId], references: [id])
+  block         Block?                   @relation(fields: [blockId], references: [id])
+  complaints    Complaint[]
+  jurisdictions DepartmentJurisdiction[]
+
+  @@unique([districtId, nameEn])
+  @@map("gram_panchayats")
+}
+
+model Department {
+  id                   String             @id @default(cuid())
+  districtId           String             @map("district_id")
+  parentDepartmentId   String?            @map("parent_department_id")
+  code                 String
+  nameEn               String             @map("name_en")
+  nameHi               String             @map("name_hi")
+  descriptionEn        String?            @map("description_en")
+  descriptionHi        String?            @map("description_hi")
+  officialEmail        String?            @map("official_email")
+  officialPhone        String?            @map("official_phone")
+  officeAddress        String?            @map("office_address")
+  jurisdictionScope    String             @default("BOTH") @map("jurisdiction_scope")
+  sourceUrl            String?            @map("source_url")
+  verificationStatus   VerificationStatus @default(VERIFICATION_REQUIRED) @map("verification_status")
+  lastVerifiedDate     DateTime?          @map("last_verified_date")
+  isActive             Boolean            @default(true) @map("is_active")
+  createdAt            DateTime           @default(now()) @map("created_at")
+  updatedAt            DateTime           @updatedAt @map("updated_at")
+
+  district             District                 @relation(fields: [districtId], references: [id], onDelete: Cascade)
+  parentDepartment     Department?              @relation("SubDepartments", fields: [parentDepartmentId], references: [id])
+  subDepartments       Department[]             @relation("SubDepartments")
+  categories           DepartmentCategory[]
+  jurisdictions        DepartmentJurisdiction[]
+  officers             Officer[]
+  invitations          AuthorityInvitation[]
+  authorityRequests    AuthorityAccessRequest[]
+  users                User[]
+  complaints           Complaint[]
+  slaPolicies          SlaPolicy[]
+  routingRules         RoutingRule[]
+  statusHistory        ComplaintStatusHistory[]
+  escalationsFrom      EscalationHistory[]      @relation("EscalatedFromDept")
+  escalationsTo        EscalationHistory[]      @relation("EscalatedToDept")
+
+  @@unique([districtId, code])
+  @@index([districtId, isActive])
+  @@map("departments")
+}
+
+model DepartmentCategory {
+  id            String   @id @default(cuid())
+  departmentId  String?  @map("department_id")
+  code          String   @unique
+  nameEn        String   @map("name_en")
+  nameHi        String   @map("name_hi")
+  descriptionEn String?  @map("description_en")
+  descriptionHi String?  @map("description_hi")
+  icon          String   @default("FileText")
+  defaultArea   String   @default("BOTH") @map("default_area")
+  isActive      Boolean  @default(true) @map("is_active")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  defaultDepartment Department?   @relation(fields: [departmentId], references: [id])
+  complaints        Complaint[]
+  routingRules      RoutingRule[]
+  slaPolicies       SlaPolicy[]
+
+  @@map("department_categories")
+}
+
+model DepartmentJurisdiction {
+  id              String   @id @default(cuid())
+  districtId      String   @map("district_id")
+  departmentId    String   @map("department_id")
+  areaType        AreaType @map("area_type")
+  tehsilId        String?  @map("tehsil_id")
+  blockId         String?  @map("block_id")
+  wardId          String?  @map("ward_id")
+  gramPanchayatId String?  @map("gram_panchayat_id")
+  notes           String?
+  isActive        Boolean  @default(true) @map("is_active")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  district      District       @relation(fields: [districtId], references: [id], onDelete: Cascade)
+  department    Department     @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  tehsil        Tehsil?        @relation(fields: [tehsilId], references: [id])
+  block         Block?         @relation(fields: [blockId], references: [id])
+  ward          Ward?          @relation(fields: [wardId], references: [id])
+  gramPanchayat GramPanchayat? @relation(fields: [gramPanchayatId], references: [id])
+
+  @@index([districtId, areaType])
+  @@map("department_jurisdictions")
+}
+
+model RoutingRule {
+  id           String   @id @default(cuid())
+  districtId   String   @map("district_id")
+  categoryId   String   @map("category_id")
+  areaType     AreaType? @map("area_type")
+  departmentId String   @map("department_id")
+  priority     Int      @default(10)
+  isActive     Boolean  @default(true) @map("is_active")
+  notes        String?
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  district   District           @relation(fields: [districtId], references: [id], onDelete: Cascade)
+  category   DepartmentCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  department Department         @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+
+  @@unique([districtId, categoryId, areaType])
+  @@map("routing_rules")
+}
+
+model Officer {
+  id                   String                @id @default(cuid())
+  userId               String?               @unique @map("user_id")
+  districtId           String                @map("district_id")
+  departmentId         String?               @map("department_id")
+  tehsilId             String?               @map("tehsil_id")
+  blockId              String?               @map("block_id")
+  fullName             String?               @map("full_name")
+  designation          String
+  designationHi        String?               @map("designation_hi")
+  recordCategory       String                @default("ADMINISTRATIVE") @map("record_category")
+  constituency         String?
+  cadreOrService       String?               @map("cadre_or_service")
+  officeAddress        String?               @map("office_address")
+  officialEmail        String?               @map("official_email")
+  officialPhone        String?               @map("official_phone")
+  cugPhone             String?               @map("cug_phone")
+  employeeCode         String?               @map("employee_code")
+  proofDocumentPath    String?               @map("proof_document_path")
+  approvalStatus       OfficerApprovalStatus @default(DIRECTORY_ONLY) @map("approval_status")
+  verificationStatus   VerificationStatus    @default(VERIFICATION_REQUIRED) @map("verification_status")
+  sourceUrl            String?               @map("source_url")
+  sourcePublishedDate  DateTime?             @map("source_published_date")
+  lastVerifiedDate     DateTime?             @map("last_verified_date")
+  verificationNotes    String?               @map("verification_notes")
+  termNote             String?               @map("term_note")
+  recordHistory        Json                  @default("[]") @map("record_history")
+  isPublicDirectory    Boolean               @default(true) @map("is_public_directory")
+  createdAt            DateTime              @default(now()) @map("created_at")
+  updatedAt            DateTime              @updatedAt @map("updated_at")
+
+  user       User?       @relation("OfficerUser", fields: [userId], references: [id])
+  district   District    @relation(fields: [districtId], references: [id], onDelete: Cascade)
+  department Department? @relation(fields: [departmentId], references: [id])
+  tehsil     Tehsil?     @relation(fields: [tehsilId], references: [id])
+  block      Block?      @relation(fields: [blockId], references: [id])
+
+  @@index([districtId, departmentId])
+  @@index([verificationStatus])
+  @@map("officers")
+}
+
+model AuthorityInvitation {
+  id               String           @id @default(cuid())
+  tokenHash        String           @unique @map("token_hash")
+  districtId       String           @map("district_id")
+  departmentId     String           @map("department_id")
+  roleId           String           @map("role_id")
+  roleName         String           @map("role_name")
+  intendedEmail    String           @map("intended_email")
+  invitationType   String           @default("DIRECT_INVITE") @map("invitation_type")
+  jurisdictionNote String?          @map("jurisdiction_note")
+  requireApproval  Boolean          @default(true) @map("require_approval")
+  invitedById      String           @map("invited_by_id")
+  status           InvitationStatus @default(PENDING)
+  expiresAt        DateTime         @map("expires_at")
+  redeemedAt       DateTime?        @map("redeemed_at")
+  redeemedByUserId String?          @map("redeemed_by_user_id")
+  revokedAt        DateTime?        @map("revoked_at")
+  revokedById      String?          @map("revoked_by_id")
+  revokeReason     String?          @map("revoke_reason")
+  createdAt        DateTime         @default(now()) @map("created_at")
+  updatedAt        DateTime         @updatedAt @map("updated_at")
+
+  district       District                 @relation(fields: [districtId], references: [id])
+  department     Department               @relation(fields: [departmentId], references: [id])
+  role           Role                     @relation(fields: [roleId], references: [id])
+  invitedBy      User                     @relation("InvitationsCreated", fields: [invitedById], references: [id])
+  redeemedByUser User?                    @relation("InvitationsRedeemed", fields: [redeemedByUserId], references: [id])
+  revokedBy      User?                    @relation("InvitationsRevoked", fields: [revokedById], references: [id])
+  accessRequests AuthorityAccessRequest[]
+
+  @@index([intendedEmail, status])
+  @@index([districtId, departmentId])
+  @@map("authority_invitations")
+}
+
+model AuthorityAccessRequest {
+  id                 String                 @id @default(cuid())
+  intendedEmail      String                 @map("intended_email")
+  fullName           String                 @map("full_name")
+  mobile             String
+  designation        String
+  employeeCode       String                 @map("employee_code")
+  districtId         String                 @map("district_id")
+  departmentId       String                 @map("department_id")
+  requestedRoleName  String                 @default("AUTHORITY") @map("requested_role_name")
+  officeAddress      String?                @map("office_address")
+  supportingDocPath  String?                @map("supporting_doc_path")
+  supportingDocName  String?                @map("supporting_doc_name")
+  remarks            String?
+  adminRemarks       String?                @map("admin_remarks")
+  verificationStatus AuthorityRequestStatus @default(PENDING) @map("verification_status")
+  reviewedById       String?                @map("reviewed_by_id")
+  reviewedAt         DateTime?              @map("reviewed_at")
+  invitationId       String?                @map("invitation_id")
+  createdAt          DateTime               @default(now()) @map("created_at")
+  updatedAt          DateTime               @updatedAt @map("updated_at")
+
+  district   District             @relation(fields: [districtId], references: [id])
+  department Department           @relation(fields: [departmentId], references: [id])
+  reviewedBy User?                @relation("ReviewedAuthorityRequests", fields: [reviewedById], references: [id])
+  invitation AuthorityInvitation? @relation(fields: [invitationId], references: [id])
+
+  @@index([verificationStatus, districtId])
+  @@index([intendedEmail])
+  @@map("authority_access_requests")
+}
+
+model ComplaintSequence {
+  id         String   @id @default(cuid())
+  districtId String   @map("district_id")
+  year       Int
+  lastValue  Int      @default(0) @map("last_value")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  district District @relation(fields: [districtId], references: [id])
+
+  @@unique([districtId, year])
+  @@map("complaint_sequences")
+}
+
+model Complaint {
+  id                  String          @id @default(cuid())
+  complaintNumber     String          @unique @map("complaint_number")
+  trackingAccessToken String?         @unique @map("tracking_access_token")
+  citizenId          String          @map("citizen_id")
+  districtId         String          @map("district_id")
+  departmentId       String?         @map("department_id")
+  categoryId         String          @map("category_id")
+  areaType           AreaType        @map("area_type")
+  tehsilId           String?         @map("tehsil_id")
+  blockId            String?         @map("block_id")
+  wardId             String?         @map("ward_id")
+  gramPanchayatId    String?         @map("gram_panchayat_id")
+  locality           String
+  title              String
+  description        String
+  manualAddress      String          @map("manual_address")
+  latitude           Float?
+  longitude          Float?
+  gpsConsentGranted  Boolean         @default(false) @map("gps_consent_granted")
+  preferredLanguage  String          @default("en") @map("preferred_language")
+  status             ComplaintStatus @default(SUBMITTED)
+  priority           PriorityLevel   @default(MEDIUM)
+  needsRoutingReview Boolean         @default(false) @map("needs_routing_review")
+  routingReason      String?         @map("routing_reason")
+  slaPolicyId        String?         @map("sla_policy_id")
+  firstResponseDueAt DateTime?       @map("first_response_due_at")
+  slaDueAt           DateTime?       @map("sla_due_at")
+  firstRespondedAt   DateTime?       @map("first_responded_at")
+  isOverdue          Boolean         @default(false) @map("is_overdue")
+  isEscalated        Boolean         @default(false) @map("is_escalated")
+  escalationLevel    Int             @default(0) @map("escalation_level")
+  resolvedAt         DateTime?       @map("resolved_at")
+  closedAt           DateTime?       @map("closed_at")
+  isArchived         Boolean         @default(false) @map("is_archived")
+  archivedAt         DateTime?       @map("archived_at")
+  createdAt          DateTime        @default(now()) @map("created_at")
+  updatedAt          DateTime        @updatedAt @map("updated_at")
+
+  citizen           User                     @relation("CitizenComplaints", fields: [citizenId], references: [id])
+  district          District                 @relation(fields: [districtId], references: [id])
+  department        Department?              @relation(fields: [departmentId], references: [id])
+  category          DepartmentCategory       @relation(fields: [categoryId], references: [id])
+  tehsil            Tehsil?                  @relation(fields: [tehsilId], references: [id])
+  block             Block?                   @relation(fields: [blockId], references: [id])
+  ward              Ward?                    @relation(fields: [wardId], references: [id])
+  gramPanchayat     GramPanchayat?           @relation(fields: [gramPanchayatId], references: [id])
+  slaPolicy         SlaPolicy?               @relation(fields: [slaPolicyId], references: [id])
+  attachments       ComplaintAttachment[]
+  assignments       ComplaintAssignment[]
+  statusHistory     ComplaintStatusHistory[]
+  messages          ComplaintMessage[]
+  feedback          Feedback?
+  aiRecommendations AiRecommendation[]
+  escalations       EscalationHistory[]
+
+  @@index([districtId, status])
+  @@index([departmentId, status])
+  @@index([citizenId, createdAt])
+  @@index([slaDueAt, isOverdue])
+  @@map("complaints")
+}
+
+model ComplaintAttachment {
+  id           String   @id @default(cuid())
+  complaintId  String   @map("complaint_id")
+  uploadedById String   @map("uploaded_by_id")
+  bucket       String
+  storagePath  String   @map("storage_path")
+  originalName String   @map("original_name")
+  mimeType     String   @map("mime_type")
+  sizeBytes    Int      @map("size_bytes")
+  kind         String   @default("EVIDENCE")
+  checksum     String?
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  complaint     Complaint                @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  uploadedBy    User                     @relation(fields: [uploadedById], references: [id])
+  statusHistory ComplaintStatusHistory[]
+
+  @@index([complaintId])
+  @@map("complaint_attachments")
+}
+
+model ComplaintAssignment {
+  id           String    @id @default(cuid())
+  complaintId  String    @map("complaint_id")
+  assignedToId String    @map("assigned_to_id")
+  assignedById String    @map("assigned_by_id")
+  isActive     Boolean   @default(true) @map("is_active")
+  notes        String?
+  assignedAt   DateTime  @default(now()) @map("assigned_at")
+  unassignedAt DateTime? @map("unassigned_at")
+
+  complaint  Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  assignedTo User      @relation("AssignedToOfficer", fields: [assignedToId], references: [id])
+  assignedBy User      @relation("AssignedByActor", fields: [assignedById], references: [id])
+
+  @@index([complaintId, isActive])
+  @@index([assignedToId, isActive])
+  @@map("complaint_assignments")
+}
+
+model ComplaintStatusHistory {
+  id             String           @id @default(cuid())
+  complaintId    String           @map("complaint_id")
+  previousStatus ComplaintStatus? @map("previous_status")
+  newStatus      ComplaintStatus  @map("new_status")
+  actorId        String           @map("actor_id")
+  departmentId   String?          @map("department_id")
+  remarks        String?
+  attachmentId   String?          @map("attachment_id")
+  createdAt      DateTime         @default(now()) @map("created_at")
+
+  complaint  Complaint            @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  actor      User                 @relation(fields: [actorId], references: [id])
+  department Department?          @relation(fields: [departmentId], references: [id])
+  attachment ComplaintAttachment? @relation(fields: [attachmentId], references: [id])
+
+  @@index([complaintId, createdAt])
+  @@map("complaint_status_history")
+}
+
+model ComplaintMessage {
+  id          String   @id @default(cuid())
+  complaintId String   @map("complaint_id")
+  senderId    String   @map("sender_id")
+  message     String
+  isInternal  Boolean  @default(false) @map("is_internal")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  complaint Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  sender    User      @relation(fields: [senderId], references: [id])
+
+  @@index([complaintId, createdAt])
+  @@map("complaint_messages")
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String    @map("user_id")
+  type      String
+  titleEn   String    @map("title_en")
+  titleHi   String    @map("title_hi")
+  bodyEn    String    @map("body_en")
+  bodyHi    String    @map("body_hi")
+  linkUrl   String?   @map("link_url")
+  metadata  Json?
+  isRead    Boolean   @default(false) @map("is_read")
+  readAt    DateTime? @map("read_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead, createdAt])
+  @@map("notifications")
+}
+
+model EmailDeliveryLog {
+  id             String              @id @default(cuid())
+  recipientEmail String              @map("recipient_email")
+  recipientType  String              @map("recipient_type")
+  language       String              @default("en")
+  templateKey    String              @map("template_key")
+  subject        String
+  idempotencyKey String              @unique @map("idempotency_key")
+  status         EmailDeliveryStatus @default(PENDING)
+  providerId     String?             @map("provider_id")
+  attempts       Int                 @default(0)
+  maxAttempts    Int                 @default(3) @map("max_attempts")
+  lastError      String?             @map("last_error")
+  payload        Json?
+  nextRetryAt    DateTime?           @map("next_retry_at")
+  sentAt         DateTime?           @map("sent_at")
+  createdAt      DateTime            @default(now()) @map("created_at")
+  updatedAt      DateTime            @updatedAt @map("updated_at")
+
+  @@index([status, nextRetryAt])
+  @@map("email_delivery_logs")
+}
+
+model Feedback {
+  id                   String   @id @default(cuid())
+  complaintId          String?  @unique @map("complaint_id")
+  tourismPlaceId       String?  @map("tourism_place_id")
+  userId               String   @map("user_id")
+  rating               Int
+  comment              String?
+  isSatisfied          Boolean? @map("is_satisfied")
+  incompleteResolution Boolean  @default(false) @map("incomplete_resolution")
+  reopenRequested      Boolean  @default(false) @map("reopen_requested")
+  isVerifiedUser       Boolean  @default(true) @map("is_verified_user")
+  createdAt            DateTime @default(now()) @map("created_at")
+
+  complaint    Complaint?    @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  tourismPlace TourismPlace? @relation(fields: [tourismPlaceId], references: [id], onDelete: Cascade)
+  user         User          @relation(fields: [userId], references: [id])
+
+  @@index([tourismPlaceId])
+  @@map("feedback")
+}
+
+model AiRecommendation {
+  id                   String   @id @default(cuid())
+  complaintId          String?  @map("complaint_id")
+  inputText            String   @map("input_text")
+  predictedCategory    String   @map("predicted_category")
+  recommendedDeptCode  String?  @map("recommended_dept_code")
+  recommendedPriority  String?  @map("recommended_priority")
+  confidenceScore      Float?   @map("confidence_score")
+  duplicateCandidates  Json?    @map("duplicate_candidates")
+  summaryText          String?  @map("summary_text")
+  modelVersion         String   @map("model_version")
+  wasFallback          Boolean  @default(false) @map("was_fallback")
+  wasAccepted          Boolean? @map("was_accepted")
+  createdAt            DateTime @default(now()) @map("created_at")
+
+  complaint Complaint? @relation(fields: [complaintId], references: [id], onDelete: SetNull)
+
+  @@index([complaintId])
+  @@map("ai_recommendations")
+}
+
+model AiConversation {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  role      String
+  language  String   @default("en")
+  messages  Json     @default("[]")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, updatedAt])
+  @@map("ai_conversations")
+}
+
+model Session {
+  id         String    @id @default(cuid())
+  userId     String    @map("user_id")
+  tokenHash  String    @unique @map("token_hash")
+  userAgent  String?   @map("user_agent")
+  ipAddress  String?   @map("ip_address")
+  rememberMe Boolean   @default(false) @map("remember_me")
+  expiresAt  DateTime  @map("expires_at")
+  revokedAt  DateTime? @map("revoked_at")
+  lastSeenAt DateTime  @default(now()) @map("last_seen_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
+  @@map("sessions")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String    @map("user_id")
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("password_reset_tokens")
+}
+
+model EmailVerificationToken {
+  id        String    @id @default(cuid())
+  userId    String    @map("user_id")
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("email_verification_tokens")
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  actorUserId String?  @map("actor_user_id")
+  action      String
+  entityType  String   @map("entity_type")
+  entityId    String?  @map("entity_id")
+  districtId  String?  @map("district_id")
+  metadata    Json?
+  ipAddress   String?  @map("ip_address")
+  userAgent   String?  @map("user_agent")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  actor    User?     @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+  district District? @relation(fields: [districtId], references: [id], onDelete: SetNull)
+
+  @@index([action, createdAt])
+  @@index([actorUserId, createdAt])
+  @@index([districtId, createdAt])
+  @@map("audit_logs")
+}
+
+model SlaPolicy {
+  id                   String        @id @default(cuid())
+  districtId           String?       @map("district_id")
+  departmentId         String?       @map("department_id")
+  categoryId           String?       @map("category_id")
+  priority             PriorityLevel @default(MEDIUM)
+  firstResponseHours   Int           @default(24) @map("first_response_hours")
+  resolutionTargetDays Int           @default(15) @map("resolution_target_days")
+  reminderThresholdPct Int           @default(75) @map("reminder_threshold_pct")
+  escalationDeptCode   String        @default("DM_OFFICE") @map("escalation_dept_code")
+  isStatutory          Boolean       @default(false) @map("is_statutory")
+  isActive             Boolean       @default(true) @map("is_active")
+  createdAt            DateTime      @default(now()) @map("created_at")
+  updatedAt            DateTime      @updatedAt @map("updated_at")
+
+  district   District?           @relation(fields: [districtId], references: [id], onDelete: Cascade)
+  department Department?         @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  category   DepartmentCategory? @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  complaints Complaint[]
+
+  @@map("sla_policies")
+}
+
+model EscalationHistory {
+  id               String   @id @default(cuid())
+  complaintId      String   @map("complaint_id")
+  fromDepartmentId String?  @map("from_department_id")
+  toDepartmentId   String?  @map("to_department_id")
+  triggeredById    String?  @map("triggered_by_id")
+  escalationLevel  Int      @default(1) @map("escalation_level")
+  reason           String
+  isAutomatic      Boolean  @default(false) @map("is_automatic")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  complaint      Complaint   @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  fromDepartment Department? @relation("EscalatedFromDept", fields: [fromDepartmentId], references: [id])
+  toDepartment   Department? @relation("EscalatedToDept", fields: [toDepartmentId], references: [id])
+  triggeredBy    User?       @relation(fields: [triggeredById], references: [id])
+
+  @@index([complaintId])
+  @@map("escalation_history")
+}
+
+model TourismPlace {
+  id                 String             @id @default(cuid())
+  districtId         String             @map("district_id")
+  nameEn             String             @map("name_en")
+  nameHi             String             @map("name_hi")
+  category           String
+  descriptionEn      String             @map("description_en")
+  descriptionHi      String             @map("description_hi")
+  address            String?
+  latitude           Float?
+  longitude          Float?
+  openingHours       String?            @map("opening_hours")
+  officialSourceUrl  String?            @map("official_source_url")
+  verificationStatus VerificationStatus @default(VERIFIED) @map("verification_status")
+  lastVerifiedDate   DateTime?          @map("last_verified_date")
+  createdAt          DateTime           @default(now()) @map("created_at")
+  updatedAt          DateTime           @updatedAt @map("updated_at")
+
+  district District       @relation(fields: [districtId], references: [id], onDelete: Cascade)
+  images   TourismImage[]
+  feedback Feedback[]
+
+  @@unique([districtId, nameEn])
+  @@map("tourism_places")
+}
+
+model TourismImage {
+  id             String   @id @default(cuid())
+  tourismPlaceId String   @map("tourism_place_id")
+  imageUrl       String   @map("image_url")
+  captionEn      String?  @map("caption_en")
+  captionHi      String?  @map("caption_hi")
+  attribution    String?
+  licenseInfo    String?  @map("license_info")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  tourismPlace TourismPlace @relation(fields: [tourismPlaceId], references: [id], onDelete: Cascade)
+
+  @@map("tourism_images")
+}
+
+model OfficialInformationSource {
+  id                 String             @id @default(cuid())
+  districtId         String?            @map("district_id")
+  title              String
+  sourceType         String             @map("source_type")
+  sourceUrl          String             @map("source_url")
+  publishedDate      DateTime?          @map("published_date")
+  lastVerifiedDate   DateTime           @default(now()) @map("last_verified_date")
+  verificationStatus VerificationStatus @default(VERIFIED) @map("verification_status")
+  notes              String?
+  createdAt          DateTime           @default(now()) @map("created_at")
+
+  district District? @relation(fields: [districtId], references: [id], onDelete: Cascade)
+
+  @@map("official_information_sources")
+}
+
+model PlatformSetting {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  value       Json
+  category    String   @default("general")
+  description String?
+  isPublic    Boolean  @default(false) @map("is_public")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("platform_settings")
+}
+
+model CmsContent {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  section     String
+  titleEn     String   @map("title_en")
+  titleHi     String   @map("title_hi")
+  bodyEn      String   @map("body_en")
+  bodyHi      String   @map("body_hi")
+  metadata    Json?
+  isPublished Boolean  @default(true) @map("is_published")
+  sortOrder   Int      @default(0) @map("sort_order")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@index([section, isPublished])
+  @@map("cms_contents")
+}
+
+model AbuseReport {
+  id           String   @id @default(cuid())
+  reporterId   String?  @map("reporter_id")
+  targetUserId String   @map("target_user_id")
+  reason       String
+  details      String?
+  status       String   @default("OPEN")
+  resolution   String?
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  reporter   User? @relation("AbuseReporter", fields: [reporterId], references: [id])
+  targetUser User  @relation("AbuseTarget", fields: [targetUserId], references: [id])
+
+  @@map("abuse_reports")
+}

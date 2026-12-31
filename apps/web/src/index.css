@@ -1,0 +1,91 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+:root {
+  --civic-primary: #8957FF;
+  --civic-primary-dark: #6D35F5;
+  --civic-navy: #2D1B69;
+  --civic-navy-dark: #1E114B;
+  --civic-teal: #0F766E;
+  --civic-saffron: #F4A340;
+  --civic-orange: #D97706;
+  --civic-bg: #E6E0F0;
+  --civic-surface: #FFFFFF;
+  --civic-surface-2: #F4F0FA;
+  --civic-border: #D5C9EA;
+  --civic-text: #1B1535;
+  --civic-text-muted: #564D77;
+  --civic-success: #15803D;
+  --civic-danger: #B91C1C;
+}
+
+[data-theme="dark"] {
+  --civic-primary: #A178FF;
+  --civic-primary-dark: #8957FF;
+  --civic-navy: #D5C4FF;
+  --civic-navy-dark: #B59BFF;
+  --civic-teal: #2DD4BF;
+  --civic-saffron: #F59E0B;
+  --civic-orange: #FB923C;
+  --civic-bg: #0F0C1D;
+  --civic-surface: #18142E;
+  --civic-surface-2: #221D40;
+  --civic-border: #362E5F;
+  --civic-text: #F2EFFA;
+  --civic-text-muted: #C0B5E2;
+  --civic-success: #22C55E;
+  --civic-danger: #F87171;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Inter', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+  background-color: var(--civic-bg);
+  color: var(--civic-text);
+  margin: 0;
+  min-height: 100vh;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.font-display {
+  font-family: 'Playfair Display', 'Noto Sans Devanagari', Georgia, serif;
+}
+
+.civic-card {
+  background-color: var(--civic-surface);
+  border: 1px solid var(--civic-border);
+  border-radius: 1rem;
+  box-shadow: 0 6px 24px rgba(45, 27, 105, 0.08);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.civic-input {
+  width: 100%;
+  padding: 0.65rem 0.9rem;
+  border-radius: 0.65rem;
+  border: 1px solid var(--civic-border);
+  background-color: var(--civic-surface-2);
+  color: var(--civic-text);
+  font-size: 0.925rem;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.civic-input:focus {
+  border-color: var(--civic-primary);
+  box-shadow: 0 0 0 3px rgba(137, 87, 255, 0.22);
+}
+
+.btn-civic-primary {
+  background-color: var(--civic-primary);
+  color: #ffffff;
+  font-weight: 700;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.btn-civic-primary:hover {
+  background-color: var(--civic-primary-dark);
+}

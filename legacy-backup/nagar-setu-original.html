@@ -1,0 +1,1964 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nagar Setu — Connecting Citizens & Authorities</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+/* ════════════════════════════════════════════
+   CSS VARIABLES — LIGHT / DARK
+════════════════════════════════════════════ */
+:root {
+  --blue: #1A56DB;
+  --blue-dark: #1044b2;
+  --blue-light: #EBF2FF;
+  --orange: #E87722;
+  --orange-light: #FFF3E8;
+  --orange-dark: #C05C0B;
+  --green: #0DA650;
+  --red: #E02424;
+  --yellow: #FBBF24;
+  --purple: #7C3AED;
+
+  --bg: #F8FAFF;
+  --bg2: #FFFFFF;
+  --bg3: #EEF2FB;
+  --surface: #FFFFFF;
+  --surface2: #F3F4F6;
+  --border: rgba(0,0,0,0.09);
+  --border2: rgba(26,86,219,0.15);
+  --text: #111827;
+  --text2: #374151;
+  --text3: #6B7280;
+  --text4: #9CA3AF;
+  --shadow: 0 4px 24px rgba(26,86,219,0.08);
+  --shadow-lg: 0 16px 48px rgba(26,86,219,0.12);
+  --nav-bg: rgba(255,255,255,0.92);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --transition: all 0.28s cubic-bezier(0.4,0,0.2,1);
+}
+
+[data-theme="dark"] {
+  --bg: #0C0F1A;
+  --bg2: #111827;
+  --bg3: #1C2340;
+  --surface: #141928;
+  --surface2: #1E2B40;
+  --border: rgba(255,255,255,0.09);
+  --border2: rgba(26,86,219,0.3);
+  --text: #F9FAFB;
+  --text2: #D1D5DB;
+  --text3: #9CA3AF;
+  --text4: #6B7280;
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  --shadow-lg: 0 16px 48px rgba(0,0,0,0.5);
+  --nav-bg: rgba(17,24,39,0.95);
+  --blue-light: rgba(26,86,219,0.15);
+  --orange-light: rgba(232,119,34,0.15);
+}
+
+/* ════════ RESET ════════ */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  font-family:'Plus Jakarta Sans',sans-serif;
+  background:var(--bg); color:var(--text);
+  overflow-x:hidden; transition: background 0.3s, color 0.3s;
+}
+::-webkit-scrollbar { width:5px; }
+::-webkit-scrollbar-track { background:var(--bg2); }
+::-webkit-scrollbar-thumb { background:var(--blue); border-radius:99px; }
+a { text-decoration:none; color:inherit; }
+button { cursor:pointer; font-family:'Plus Jakarta Sans',sans-serif; }
+input,select,textarea { font-family:'Plus Jakarta Sans',sans-serif; }
+
+/* ════════ PAGES ════════ */
+.page { display:none; min-height:100vh; }
+.page.active { display:block; }
+
+/* ════════ NAVBAR ════════ */
+nav {
+  position:fixed; top:0; left:0; right:0; z-index:1000;
+  height:68px; padding:0 4%;
+  background:var(--nav-bg);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between;
+  transition:var(--transition);
+}
+
+.nav-left { display:flex; align-items:center; gap:12px; }
+.nav-logo-img {
+  height:42px; width:auto; object-fit:contain;
+  border-radius:8px;
+}
+.nav-brand {
+  font-size:20px; font-weight:800; letter-spacing:-0.3px;
+  display:flex; align-items:center;
+}
+.nav-brand .n1 { color:var(--blue); }
+.nav-brand .n2 { color:var(--orange); }
+.nav-brand .n3 { color:var(--text3); font-size:11px; font-weight:500; display:block; margin-top:-2px; }
+
+.nav-links {
+  display:flex; align-items:center; gap:4px; list-style:none;
+}
+.nav-links a {
+  padding:8px 14px; border-radius:8px; font-size:14px; font-weight:600;
+  color:var(--text2); transition:var(--transition);
+}
+.nav-links a:hover, .nav-links a.active { color:var(--blue); background:var(--blue-light); }
+
+.nav-right { display:flex; align-items:center; gap:10px; }
+
+.btn-theme {
+  width:36px; height:36px; border-radius:50%;
+  border:1px solid var(--border); background:var(--surface2);
+  color:var(--text2); font-size:16px; display:flex; align-items:center; justify-content:center;
+  transition:var(--transition);
+}
+.btn-theme:hover { background:var(--blue-light); color:var(--blue); border-color:var(--blue); }
+
+.btn-login {
+  padding:9px 22px; border-radius:99px;
+  background:var(--blue); color:#fff; font-size:13px; font-weight:700; border:none;
+  transition:var(--transition); box-shadow:0 4px 14px rgba(26,86,219,0.3);
+}
+.btn-login:hover { background:var(--blue-dark); transform:translateY(-1px); box-shadow:0 6px 20px rgba(26,86,219,0.4); }
+
+.hamburger {
+  display:none; flex-direction:column; gap:5px;
+  background:none; border:none; padding:6px; cursor:pointer;
+}
+.hamburger span {
+  display:block; width:22px; height:2px;
+  background:var(--text); border-radius:99px; transition:var(--transition);
+}
+
+/* ════════ MOBILE MENU ════════ */
+.mob-menu {
+  display:none; position:fixed; top:68px; left:0; right:0;
+  background:var(--surface); border-bottom:1px solid var(--border);
+  padding:16px 4%; z-index:999; flex-direction:column; gap:4px;
+}
+.mob-menu.open { display:flex; }
+.mob-menu a {
+  padding:12px 16px; border-radius:var(--radius-sm); font-size:14px; font-weight:600;
+  color:var(--text2); border-bottom:1px solid var(--border); transition:var(--transition);
+}
+.mob-menu a:hover { color:var(--blue); background:var(--blue-light); }
+.mob-menu .mob-btns { display:flex; gap:10px; padding-top:10px; }
+.mob-menu .mob-btns button { flex:1; }
+
+/* ════════ HERO ════════ */
+#home-page {
+  background: linear-gradient(135deg, var(--bg) 0%, var(--bg3) 100%);
+}
+
+.hero {
+  padding: 110px 5% 80px;
+  display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center;
+  max-width:1200px; margin:0 auto; position:relative;
+}
+
+.hero-badge {
+  display:inline-flex; align-items:center; gap:8px;
+  background:var(--blue-light); color:var(--blue); border:1px solid var(--border2);
+  padding:6px 16px; border-radius:99px; font-size:12px; font-weight:700;
+  letter-spacing:0.5px; text-transform:uppercase; margin-bottom:22px;
+  animation:fadeUp 0.7s ease both;
+}
+.pulse { width:8px; height:8px; border-radius:50%; background:var(--blue); animation:blink 2s infinite; }
+@keyframes blink { 0%,100%{opacity:1}50%{opacity:0.3} }
+
+.hero-title {
+  font-size:clamp(34px,4.5vw,58px); font-weight:800; line-height:1.1;
+  margin-bottom:18px; animation:fadeUp 0.7s 0.1s ease both;
+}
+.hero-title .hl-blue { color:var(--blue); }
+.hero-title .hl-orange { color:var(--orange); }
+
+.hero-sub {
+  font-size:16px; color:var(--text3); line-height:1.75; margin-bottom:32px;
+  max-width:480px; animation:fadeUp 0.7s 0.2s ease both;
+}
+
+.hero-btns { display:flex; gap:14px; flex-wrap:wrap; animation:fadeUp 0.7s 0.3s ease both; }
+
+.btn-primary {
+  padding:13px 28px; border-radius:99px;
+  background:var(--blue); color:#fff; font-size:14px; font-weight:700; border:none;
+  box-shadow:0 6px 20px rgba(26,86,219,0.35); transition:var(--transition);
+  display:inline-flex; align-items:center; gap:8px;
+}
+.btn-primary:hover { background:var(--blue-dark); transform:translateY(-2px); box-shadow:0 10px 28px rgba(26,86,219,0.45); }
+
+.btn-secondary {
+  padding:13px 28px; border-radius:99px;
+  background:var(--orange); color:#fff; font-size:14px; font-weight:700; border:none;
+  box-shadow:0 6px 20px rgba(232,119,34,0.3); transition:var(--transition);
+  display:inline-flex; align-items:center; gap:8px;
+}
+.btn-secondary:hover { background:var(--orange-dark); transform:translateY(-2px); }
+
+.btn-outline {
+  padding:12px 24px; border-radius:99px;
+  background:transparent; color:var(--blue); font-size:14px; font-weight:700;
+  border:2px solid var(--blue); transition:var(--transition);
+  display:inline-flex; align-items:center; gap:8px;
+}
+.btn-outline:hover { background:var(--blue); color:#fff; }
+
+/* Hero Stats row */
+.hero-stats {
+  display:flex; gap:28px; margin-top:40px;
+  animation:fadeUp 0.7s 0.4s ease both;
+}
+.hs { text-align:center; }
+.hs-num {
+  font-size:30px; font-weight:800; color:var(--blue); font-family:'Playfair Display',serif;
+}
+.hs-label { font-size:12px; color:var(--text3); font-weight:600; margin-top:2px; }
+
+/* Hero visual */
+.hero-visual { animation:fadeUp 0.7s 0.2s ease both; }
+.complaint-cards { display:flex; flex-direction:column; gap:14px; }
+.c-card {
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+  padding:18px; display:flex; align-items:center; gap:14px;
+  box-shadow:var(--shadow); transition:var(--transition);
+}
+.c-card:hover { transform:translateX(6px); border-color:var(--border2); }
+.c-icon {
+  width:48px; height:48px; border-radius:var(--radius-sm); flex-shrink:0;
+  display:flex; align-items:center; justify-content:center; font-size:22px;
+}
+.c-icon.blue { background:var(--blue-light); }
+.c-icon.orange { background:var(--orange-light); }
+.c-icon.green { background:rgba(13,166,80,0.1); }
+.c-card h4 { font-size:14px; font-weight:700; margin-bottom:2px; }
+.c-card p { font-size:12px; color:var(--text3); }
+.c-badge {
+  margin-left:auto; padding:4px 10px; border-radius:99px;
+  font-size:11px; font-weight:700; white-space:nowrap;
+}
+.badge-green { background:rgba(13,166,80,0.12); color:var(--green); }
+.badge-orange { background:rgba(232,119,34,0.12); color:var(--orange); }
+.badge-blue { background:var(--blue-light); color:var(--blue); }
+.badge-red { background:rgba(224,36,36,0.12); color:var(--red); }
+.badge-purple { background:rgba(124,58,237,0.12); color:var(--purple); }
+.badge-yellow { background:rgba(251,191,36,0.12); color:#D97706; }
+
+/* ════════ SECTION COMMON ════════ */
+section { padding:80px 5%; }
+.sec-center { text-align:center; margin-bottom:56px; }
+.sec-tag {
+  display:inline-block; padding:5px 16px; border-radius:99px;
+  font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase;
+  background:var(--blue-light); color:var(--blue); border:1px solid var(--border2);
+  margin-bottom:14px;
+}
+.sec-tag.orange { background:var(--orange-light); color:var(--orange); border-color:rgba(232,119,34,0.2); }
+.sec-title {
+  font-size:clamp(26px,3.5vw,40px); font-weight:800; margin-bottom:12px; line-height:1.2;
+}
+.sec-sub { font-size:15px; color:var(--text3); max-width:520px; margin:0 auto; line-height:1.75; }
+
+/* ════════ SERVICES CARDS ════════ */
+.services-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:22px; }
+.srv-card {
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+  padding:30px 26px; transition:var(--transition); cursor:pointer; position:relative; overflow:hidden;
+}
+.srv-card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:3px;
+  background:linear-gradient(90deg,var(--blue),var(--orange)); opacity:0; transition:var(--transition);
+}
+.srv-card:hover { transform:translateY(-6px); box-shadow:var(--shadow-lg); border-color:var(--border2); }
+.srv-card:hover::before { opacity:1; }
+.srv-icon {
+  width:60px; height:60px; border-radius:var(--radius); margin-bottom:18px;
+  display:flex; align-items:center; justify-content:center; font-size:26px;
+}
+.srv-card h3 { font-size:17px; font-weight:800; margin-bottom:8px; }
+.srv-card p { font-size:13px; color:var(--text3); line-height:1.7; }
+.srv-arr { margin-top:18px; font-size:13px; font-weight:700; color:var(--blue); }
+
+/* ════════ STATS BAR ════════ */
+.stats-bar {
+  background:linear-gradient(135deg, var(--blue), var(--blue-dark));
+  border-radius:var(--radius); padding:40px; margin:0 5%;
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:30px; text-align:center;
+  box-shadow:0 20px 60px rgba(26,86,219,0.25);
+}
+.sb-num { font-size:38px; font-weight:800; color:#fff; font-family:'Playfair Display',serif; }
+.sb-label { font-size:13px; color:rgba(255,255,255,0.75); font-weight:600; margin-top:4px; }
+
+/* ════════ DEPARTMENTS ════════ */
+.dept-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:16px; }
+.dept-card {
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+  padding:22px 16px; text-align:center; transition:var(--transition); cursor:pointer;
+}
+.dept-card:hover { border-color:var(--blue); background:var(--blue-light); transform:translateY(-4px); box-shadow:var(--shadow); }
+.dept-emoji { font-size:32px; margin-bottom:10px; }
+.dept-name { font-size:14px; font-weight:700; margin-bottom:4px; }
+.dept-count { font-size:12px; color:var(--text3); }
+
+/* ════════ ABOUT PAGE ════════ */
+.about-hero {
+  padding:110px 5% 70px;
+  background:linear-gradient(135deg,var(--bg),var(--bg3));
+  display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center;
+  max-width:1200px; margin:0 auto;
+}
+.about-visual {
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+  padding:32px; box-shadow:var(--shadow-lg);
+}
+.timeline { display:flex; flex-direction:column; gap:0; }
+.tl-item { display:flex; gap:16px; padding-bottom:22px; position:relative; }
+.tl-item:not(:last-child)::before {
+  content:''; position:absolute; left:15px; top:32px; bottom:0; width:2px;
+  background:var(--border);
+}
+.tl-dot {
+  width:32px; height:32px; border-radius:50%; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center; font-size:14px;
+  background:var(--blue); color:#fff; font-weight:700; z-index:1;
+}
+.tl-content h4 { font-size:14px; font-weight:700; margin-bottom:4px; }
+.tl-content p { font-size:12px; color:var(--text3); line-height:1.6; }
+
+.mission-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; max-width:900px; margin:0 auto 60px; }
+.mission-card {
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+  padding:28px; transition:var(--transition);
+}
+.mission-card:hover { border-color:var(--border2); box-shadow:var(--shadow); }
+.mission-card h3 { font-size:18px; font-weight:800; margin-bottom:10px; color:var(--blue); }
+.mission-card p { font-size:14px; color:var(--text3); line-height:1.75; }
+
+/* ════════ SERVICES PAGE ════════ */
+.process-steps {
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:20px;
+}
+.step-card {
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+  padding:28px; text-align:center; position:relative; overflow:hidden;
+  transition:var(--transition);
+}
+.step-card:hover { transform:translateY(-5px); box-shadow:var(--shadow-lg); }
+.step-num {
+  width:52px; height:52px; border-radius:50%; margin:0 auto 16px;
+  background:linear-gradient(135deg,var(--blue),var(--orange));
+  color:#fff; font-size:20px; font-weight:800; display:flex; align-items:center; justify-content:center;
+  font-family:'Playfair Display',serif;
+}
+.step-card h3 { font-size:16px; font-weight:700; margin-bottom:8px; }
+.step-card p { font-size:13px; color:var(--text3); line-height:1.7; }
+
+/* ════════ PRIVACY PAGE ════════ */
+.privacy-content {
+  max-width:780px; margin:0 auto; padding:110px 5% 80px;
+}
+.privacy-content h1 { font-size:36px; font-weight:800; margin-bottom:8px; color:var(--blue); }
+.privacy-content .sub { color:var(--text3); margin-bottom:40px; }
+.priv-section { margin-bottom:36px; }
+.priv-section h2 { font-size:20px; font-weight:700; margin-bottom:12px; padding-bottom:8px; border-bottom:2px solid var(--border2); }
+.priv-section p { font-size:14px; color:var(--text3); line-height:1.8; margin-bottom:10px; }
+.priv-section ul { padding-left:20px; }
+.priv-section ul li { font-size:14px; color:var(--text3); line-height:1.8; margin-bottom:6px; }
+
+/* ════════ AUTH MODAL ════════ */
+.overlay {
+  display:none; position:fixed; inset:0; z-index:5000;
+  background:rgba(0,0,0,0.6); backdrop-filter:blur(6px);
+  align-items:center; justify-content:center; padding:20px;
+}
+.overlay.open { display:flex; }
+.modal {
+  background:var(--surface); border-radius:var(--radius);
+  border:1px solid var(--border); padding:36px;
+  width:100%; max-width:480px;
+  animation:modalIn 0.3s cubic-bezier(0.4,0,0.2,1);
+  max-height:90vh; overflow-y:auto;
+}
+@keyframes modalIn { from{transform:scale(0.9) translateY(20px);opacity:0} to{transform:scale(1) translateY(0);opacity:1} }
+.modal-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; }
+.modal-title { font-size:22px; font-weight:800; }
+.modal-close { background:var(--surface2); border:none; width:32px; height:32px; border-radius:50%; font-size:16px; color:var(--text3); display:flex; align-items:center; justify-content:center; transition:var(--transition); }
+.modal-close:hover { background:var(--blue-light); color:var(--blue); }
+
+.auth-tabs { display:flex; background:var(--bg3); border-radius:var(--radius-sm); padding:4px; margin-bottom:24px; }
+.auth-tab { flex:1; padding:10px; text-align:center; border:none; background:none; font-size:14px; font-weight:600; color:var(--text3); border-radius:7px; transition:var(--transition); }
+.auth-tab.active { background:var(--surface); color:var(--blue); box-shadow:0 2px 8px rgba(0,0,0,0.08); }
+
+.role-btns { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:22px; }
+.role-btn {
+  padding:12px; border-radius:var(--radius-sm); border:2px solid var(--border);
+  background:var(--surface2); font-size:13px; font-weight:700; color:var(--text2);
+  transition:var(--transition); display:flex; flex-direction:column; align-items:center; gap:6px;
+}
+.role-btn span { font-size:24px; }
+.role-btn:hover { border-color:var(--blue); }
+.role-btn.selected { border-color:var(--blue); background:var(--blue-light); color:var(--blue); }
+
+.form-group { margin-bottom:16px; }
+.form-label { display:block; font-size:13px; font-weight:600; color:var(--text2); margin-bottom:7px; }
+.form-input, .form-select, .form-textarea {
+  width:100%; padding:11px 14px;
+  background:var(--bg3); border:1px solid var(--border); border-radius:var(--radius-sm);
+  color:var(--text); font-size:14px; outline:none; transition:var(--transition);
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  border-color:var(--blue); box-shadow:0 0 0 3px rgba(26,86,219,0.1);
+}
+.form-select option { background:var(--bg2); }
+.form-textarea { resize:vertical; min-height:90px; }
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+/* ════════ TOAST ════════ */
+#toast-wrap { position:fixed; top:80px; right:16px; z-index:9999; display:flex; flex-direction:column; gap:10px; }
+.toast {
+  display:flex; align-items:center; gap:12px;
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm);
+  padding:14px 18px; min-width:280px; max-width:360px;
+  box-shadow:var(--shadow-lg); animation:slideIn 0.4s cubic-bezier(0.4,0,0.2,1);
+}
+.toast.success { border-left:3px solid var(--green); }
+.toast.info { border-left:3px solid var(--blue); }
+.toast.error { border-left:3px solid var(--red); }
+.toast.warning { border-left:3px solid var(--yellow); }
+.toast-ico { font-size:20px; }
+.toast-body { flex:1; }
+.toast-title { font-size:13px; font-weight:700; margin-bottom:2px; }
+.toast-msg { font-size:12px; color:var(--text3); }
+@keyframes slideIn { from{transform:translateX(110%);opacity:0} to{transform:translateX(0);opacity:1} }
+@keyframes slideOut { from{opacity:1;transform:translateX(0)} to{opacity:0;transform:translateX(110%)} }
+
+/* ════════ CITIZEN DASHBOARD ════════ */
+#citizen-page { padding-top:68px; }
+.dash-layout { display:grid; grid-template-columns:260px 1fr; min-height:calc(100vh - 68px); }
+
+.sidebar {
+  background:var(--surface); border-right:1px solid var(--border);
+  padding:24px 16px; position:sticky; top:68px; height:calc(100vh - 68px);
+  overflow-y:auto; display:flex; flex-direction:column; gap:4px;
+}
+.sidebar-head { font-size:11px; font-weight:700; color:var(--text4); letter-spacing:1px; text-transform:uppercase; padding:6px 12px; margin-bottom:4px; }
+.sb-item {
+  display:flex; align-items:center; gap:12px; padding:11px 14px;
+  border-radius:var(--radius-sm); font-size:14px; font-weight:600; color:var(--text2);
+  transition:var(--transition); cursor:pointer; border:none; background:none; width:100%; text-align:left;
+}
+.sb-item:hover { background:var(--blue-light); color:var(--blue); }
+.sb-item.active { background:var(--blue-light); color:var(--blue); }
+.sb-item .sb-ico { font-size:18px; }
+.sb-badge { margin-left:auto; background:var(--blue); color:#fff; font-size:10px; font-weight:700; padding:2px 7px; border-radius:99px; }
+
+.dash-main { padding:28px; background:var(--bg); overflow-y:auto; }
+.dash-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:28px; }
+.dash-greet h2 { font-size:22px; font-weight:800; }
+.dash-greet p { font-size:14px; color:var(--text3); }
+
+.kpi-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:16px; margin-bottom:28px; }
+.kpi-card {
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+  padding:22px; transition:var(--transition);
+}
+.kpi-card:hover { box-shadow:var(--shadow); transform:translateY(-2px); }
+.kpi-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+.kpi-ico { width:44px; height:44px; border-radius:var(--radius-sm); display:flex; align-items:center; justify-content:center; font-size:20px; }
+.kpi-change { font-size:12px; font-weight:700; }
+.kpi-change.up { color:var(--green); }
+.kpi-change.down { color:var(--red); }
+.kpi-num { font-size:28px; font-weight:800; font-family:'Playfair Display',serif; margin-bottom:4px; }
+.kpi-label { font-size:13px; color:var(--text3); font-weight:500; }
+
+.panel { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; }
+.panel-head {
+  padding:18px 22px; border-bottom:1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between;
+}
+.panel-title { font-size:16px; font-weight:700; }
+.panel-body { padding:22px; }
+
+/* Progress tracker */
+.progress-track { display:flex; align-items:center; gap:0; margin:20px 0; }
+.pt-step { flex:1; text-align:center; position:relative; }
+.pt-step:not(:last-child)::after {
+  content:''; position:absolute; top:16px; left:50%; width:100%; height:2px;
+  background:var(--border); z-index:0;
+}
+.pt-step.done:not(:last-child)::after { background:var(--blue); }
+.pt-dot {
+  width:34px; height:34px; border-radius:50%; margin:0 auto 8px;
+  background:var(--border); display:flex; align-items:center; justify-content:center;
+  font-size:14px; z-index:1; position:relative; border:2px solid var(--border);
+}
+.pt-step.done .pt-dot { background:var(--blue); border-color:var(--blue); color:#fff; }
+.pt-step.current .pt-dot { background:var(--orange); border-color:var(--orange); color:#fff; animation:pulse-dot 2s infinite; }
+@keyframes pulse-dot { 0%,100%{box-shadow:0 0 0 0 rgba(232,119,34,0.4)} 50%{box-shadow:0 0 0 8px rgba(232,119,34,0)} }
+.pt-label { font-size:11px; font-weight:600; color:var(--text3); }
+.pt-step.done .pt-label, .pt-step.current .pt-label { color:var(--text); }
+
+/* Complaint table */
+.c-table { width:100%; border-collapse:collapse; }
+.c-table th { padding:12px 16px; text-align:left; font-size:12px; font-weight:700; color:var(--text3); text-transform:uppercase; border-bottom:1px solid var(--border); background:var(--bg3); }
+.c-table td { padding:14px 16px; font-size:13px; border-bottom:1px solid var(--border); }
+.c-table tr:hover td { background:var(--bg3); }
+.c-table tr:last-child td { border-bottom:none; }
+
+/* Raise form panel */
+.dash-section { display:none; }
+.dash-section.active { display:block; }
+
+/* Upload zone */
+.upload-zone {
+  border:2px dashed var(--border); border-radius:var(--radius-sm); padding:30px;
+  text-align:center; cursor:pointer; transition:var(--transition); background:var(--bg3);
+}
+.upload-zone:hover { border-color:var(--blue); background:var(--blue-light); }
+.upload-zone .u-ico { font-size:32px; margin-bottom:8px; }
+.upload-zone p { font-size:13px; color:var(--text3); }
+
+/* Map placeholder */
+.map-ph {
+  height:200px; background:var(--bg3); border-radius:var(--radius-sm);
+  border:1px solid var(--border); display:flex; flex-direction:column;
+  align-items:center; justify-content:center; font-size:36px; gap:8px;
+  cursor:pointer; transition:var(--transition);
+}
+.map-ph:hover { border-color:var(--blue); background:var(--blue-light); }
+.map-ph p { font-size:13px; color:var(--text3); font-size:14px; margin-top:4px; }
+
+/* ════════ AUTHORITY DASHBOARD ════════ */
+#authority-page { padding-top:68px; }
+.auth-dash-layout { display:grid; grid-template-columns:260px 1fr; min-height:calc(100vh - 68px); }
+
+.complaint-detail {
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:22px; margin-bottom:16px;
+}
+.cd-top { display:flex; align-items:flex-start; gap:14px; margin-bottom:14px; }
+.cd-ico { width:46px; height:46px; border-radius:var(--radius-sm); background:var(--blue-light); display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0; }
+.cd-info { flex:1; }
+.cd-id { font-size:11px; color:var(--text3); font-weight:600; font-family:monospace; }
+.cd-title { font-size:15px; font-weight:700; margin:3px 0; }
+.cd-meta { font-size:12px; color:var(--text3); }
+.cd-actions { display:flex; gap:8px; flex-wrap:wrap; }
+
+.sla-bar { background:var(--bg3); border-radius:var(--radius-sm); padding:12px 16px; margin:12px 0; }
+.sla-top { display:flex; justify-content:space-between; margin-bottom:8px; font-size:12px; font-weight:600; }
+.sla-track { height:6px; background:var(--border); border-radius:99px; overflow:hidden; }
+.sla-fill { height:100%; border-radius:99px; background:linear-gradient(90deg,var(--green),var(--orange)); transition:width 0.5s ease; }
+
+/* Dept performance */
+.perf-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+.perf-card {
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+  padding:20px; transition:var(--transition);
+}
+.perf-card:hover { box-shadow:var(--shadow); }
+
+/* ════════ KNOW YOUR CITY ════════ */
+.kyc-tabs { display:flex; gap:0; background:var(--bg3); border-radius:var(--radius-sm); padding:4px; max-width:500px; margin:0 auto 36px; }
+.kyc-tab { flex:1; padding:10px; text-align:center; border:none; background:none; font-size:13px; font-weight:600; color:var(--text3); border-radius:7px; transition:var(--transition); }
+.kyc-tab.active { background:var(--surface); color:var(--blue); box-shadow:0 2px 8px rgba(0,0,0,0.08); }
+
+.kyc-content { display:none; }
+.kyc-content.active { display:block; }
+
+.officials-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:18px; }
+.off-card {
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+  padding:24px; text-align:center; transition:var(--transition);
+}
+.off-card:hover { border-color:var(--border2); box-shadow:var(--shadow); transform:translateY(-3px); }
+.off-avatar {
+  width:64px; height:64px; border-radius:50%; margin:0 auto 12px;
+  background:linear-gradient(135deg,var(--blue),var(--orange));
+  display:flex; align-items:center; justify-content:center;
+  font-size:24px; font-weight:800; color:#fff; font-family:'Playfair Display',serif;
+}
+.off-name { font-size:15px; font-weight:700; margin-bottom:3px; }
+.off-role { font-size:12px; color:var(--blue); font-weight:600; margin-bottom:6px; }
+.off-dept { font-size:12px; color:var(--text3); }
+
+.tourism-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:18px; }
+.tour-card {
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+  overflow:hidden; transition:var(--transition);
+}
+.tour-card:hover { transform:translateY(-5px); box-shadow:var(--shadow-lg); }
+.tour-img { height:140px; display:flex; align-items:center; justify-content:center; font-size:50px; }
+.tour-body { padding:18px; }
+.tour-name { font-size:15px; font-weight:700; margin-bottom:5px; }
+.tour-desc { font-size:12px; color:var(--text3); line-height:1.6; }
+.tour-tag { font-size:11px; color:var(--orange); font-weight:700; margin-top:8px; }
+
+/* Village blocks */
+.blocks-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:14px; }
+.block-card {
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm);
+  padding:16px; display:flex; gap:12px; align-items:center; transition:var(--transition);
+}
+.block-card:hover { border-color:var(--blue); background:var(--blue-light); }
+.block-ico { font-size:22px; }
+.block-name { font-size:14px; font-weight:700; }
+.block-count { font-size:12px; color:var(--text3); }
+
+/* ════════ FOOTER ════════ */
+footer {
+  background:var(--surface); border-top:1px solid var(--border); padding:50px 5% 30px;
+}
+.footer-grid { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:40px; margin-bottom:40px; }
+.footer-brand p { font-size:13px; color:var(--text3); line-height:1.75; margin-top:12px; max-width:280px; }
+.footer-col h5 { font-size:13px; font-weight:700; color:var(--blue); margin-bottom:14px; }
+.footer-col a { display:block; font-size:13px; color:var(--text3); margin-bottom:8px; transition:var(--transition); }
+.footer-col a:hover { color:var(--blue); }
+.footer-bottom { border-top:1px solid var(--border); padding-top:20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+.footer-copy { font-size:12px; color:var(--text4); }
+.social-row { display:flex; gap:10px; }
+.soc-btn { width:34px; height:34px; border-radius:50%; background:var(--surface2); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:14px; transition:var(--transition); cursor:pointer; }
+.soc-btn:hover { background:var(--blue-light); border-color:var(--blue); }
+
+/* ════════ CHART CONTAINERS ════════ */
+.chart-wrap { height:240px; position:relative; }
+
+/* ════════ DIVIDER ════════ */
+.divider { height:1px; background:var(--border); margin:0 5%; }
+
+/* ════════ ANIMATIONS ════════ */
+@keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+.fade-up { animation:fadeUp 0.6s ease both; }
+
+/* ════════ RESPONSIVE ════════ */
+@media(max-width:960px){
+  .nav-links { display:none; }
+  .hamburger { display:flex; }
+  .hero { grid-template-columns:1fr; }
+  .hero-visual { display:none; }
+  .about-hero { grid-template-columns:1fr; }
+  .mission-grid { grid-template-columns:1fr; }
+  .perf-grid { grid-template-columns:1fr; }
+  .footer-grid { grid-template-columns:1fr 1fr; }
+  .dash-layout, .auth-dash-layout { grid-template-columns:1fr; }
+  .sidebar { position:static; height:auto; flex-direction:row; overflow-x:auto; padding:12px; border-right:none; border-bottom:1px solid var(--border); }
+  .sidebar-head { display:none; }
+  .sb-item { flex-direction:column; gap:4px; padding:10px; font-size:11px; min-width:80px; text-align:center; }
+  .sb-item .sb-ico { font-size:22px; }
+}
+@media(max-width:600px){
+  section { padding:60px 4%; }
+  .stats-bar { margin:0 4%; padding:28px 20px; }
+  .hero-stats { gap:16px; }
+  .hero-btns { flex-direction:column; }
+  .footer-grid { grid-template-columns:1fr; }
+  .form-row { grid-template-columns:1fr; }
+  .kpi-grid { grid-template-columns:1fr 1fr; }
+  .role-btns { grid-template-columns:1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ──────────────── TOAST ──────────────── -->
+<div id="toast-wrap"></div>
+
+<!-- ──────────────── NAVBAR ──────────────── -->
+<nav id="navbar">
+  <div class="nav-left">
+    <img src="/mnt/user-data/uploads/nagar_setu_logo.png" class="nav-logo-img" alt="Nagar Setu"
+         onerror="this.style.display='none';document.getElementById('nav-brand-fallback').style.display='flex'">
+    <div class="nav-brand" id="nav-brand-fallback" style="display:none">
+      <div>
+        <span class="n1">NAGAR </span><span class="n2">SETU</span>
+        <span class="n3">Connecting Citizens & Authorities</span>
+      </div>
+    </div>
+    <div class="nav-brand" style="display:flex">
+      <div>
+        <span class="n1">NAGAR </span><span class="n2">SETU</span>
+      </div>
+    </div>
+  </div>
+
+  <ul class="nav-links">
+    <li><a href="#" onclick="showPage('home')" class="active" id="nl-home">Home</a></li>
+    <li><a href="#" onclick="showPage('about')" id="nl-about">About Us</a></li>
+    <li><a href="#" onclick="showPage('services')" id="nl-services">Services</a></li>
+    <li><a href="#" onclick="showPage('kyc')" id="nl-kyc">Know Your City</a></li>
+    <li><a href="#" onclick="showPage('privacy')" id="nl-privacy">Privacy Policy</a></li>
+  </ul>
+
+  <div class="nav-right">
+    <button class="btn-theme" onclick="toggleTheme()" title="Toggle Theme" id="theme-btn">🌙</button>
+    <button class="btn-login" onclick="openModal('auth-overlay')">🔐 Login</button>
+    <button class="hamburger" id="ham-btn" onclick="toggleMob()">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mob-menu" id="mob-menu">
+  <a href="#" onclick="showPage('home');toggleMob()">🏠 Home</a>
+  <a href="#" onclick="showPage('about');toggleMob()">ℹ️ About Us</a>
+  <a href="#" onclick="showPage('services');toggleMob()">⚙️ Services</a>
+  <a href="#" onclick="showPage('kyc');toggleMob()">🏙️ Know Your City</a>
+  <a href="#" onclick="showPage('privacy');toggleMob()">🔒 Privacy Policy</a>
+  <a href="#" onclick="openModal('auth-overlay');toggleMob()">👨‍💻 Meet the Developer</a>
+  <a href="#" onclick="openModal('auth-overlay');toggleMob()">📝 Raise Complaint</a>
+  <a href="#" onclick="openModal('auth-overlay');toggleMob()">🔍 Know Status</a>
+  <div class="mob-btns">
+    <button class="btn-primary" style="flex:1" onclick="openModal('auth-overlay');toggleMob()">Login</button>
+    <button class="btn-secondary" style="flex:1;padding:12px 16px;border-radius:99px;border:none;font-weight:700;font-size:13px" onclick="openModal('auth-overlay');toggleMob()">Sign Up</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     HOME PAGE
+══════════════════════════════════════════ -->
+<div id="home-page" class="page active">
+
+  <!-- HERO -->
+  <div style="padding-top:68px;background:linear-gradient(135deg,var(--bg) 0%,var(--bg3) 100%)">
+    <div class="hero">
+      <div class="hero-left">
+        <div class="hero-badge">
+          <div class="pulse"></div>
+          District-Level Civic Platform
+        </div>
+        <h1 class="hero-title">
+          Connecting<br>
+          <span class="hl-blue">Citizens</span> &<br>
+          <span class="hl-orange">Authorities</span>
+        </h1>
+        <p class="hero-sub">
+          Nagar Setu bridges the gap between citizens and government departments. Raise complaints, track resolutions, and hold authorities accountable — transparently.
+        </p>
+        <div class="hero-btns">
+          <button class="btn-primary" onclick="openModal('auth-overlay')">📝 Raise Complaint</button>
+          <button class="btn-secondary" onclick="openModal('track-overlay')">🔍 Track Status</button>
+          <button class="btn-outline" onclick="showPage('about')">Learn More →</button>
+        </div>
+        <div class="hero-stats">
+          <div class="hs"><div class="hs-num" id="h-c1">0</div><div class="hs-label">Complaints Filed</div></div>
+          <div class="hs"><div class="hs-num" id="h-c2">0</div><div class="hs-label">Resolved</div></div>
+          <div class="hs"><div class="hs-num" id="h-c3">0</div><div class="hs-label">Departments</div></div>
+          <div class="hs"><div class="hs-num" id="h-c4">0</div><div class="hs-label">Villages Covered</div></div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="complaint-cards">
+          <div class="c-card">
+            <div class="c-icon blue">🛣️</div>
+            <div><h4>Pothole on Main Road</h4><p>📍 Sector 4 · PWD · 2 hours ago</p></div>
+            <span class="c-badge badge-orange">In Progress</span>
+          </div>
+          <div class="c-card">
+            <div class="c-icon orange">💡</div>
+            <div><h4>Street Light Not Working</h4><p>📍 Ward 12 · Nagar Nigam · Yesterday</p></div>
+            <span class="c-badge badge-green">Resolved ✅</span>
+          </div>
+          <div class="c-card">
+            <div class="c-icon green">🚰</div>
+            <div><h4>Water Supply Issue</h4><p>📍 Colony B · VDO Office · 3 days ago</p></div>
+            <span class="c-badge badge-blue">Assigned</span>
+          </div>
+          <div class="c-card">
+            <div class="c-icon blue" style="background:rgba(124,58,237,0.1)">🏗️</div>
+            <div><h4>Drainage Blocked</h4><p>📍 Market Area · BDO · 1 hour ago</p></div>
+            <span class="c-badge badge-yellow">Submitted</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUICK ACTIONS -->
+  <section>
+    <div class="sec-center">
+      <div class="sec-tag">⚡ Quick Actions</div>
+      <h2 class="sec-title">What Would You Like to Do?</h2>
+      <p class="sec-sub">Nagar Setu provides a complete end-to-end civic governance platform for every citizen</p>
+    </div>
+    <div class="services-grid">
+      <div class="srv-card" onclick="openModal('auth-overlay')">
+        <div class="srv-icon" style="background:var(--blue-light)">📝</div>
+        <h3>Raise a Complaint</h3>
+        <p>File civic complaints with photos, location, and category. Get a unique complaint ID instantly.</p>
+        <div class="srv-arr">File Now →</div>
+      </div>
+      <div class="srv-card" onclick="openModal('track-overlay')">
+        <div class="srv-icon" style="background:rgba(13,166,80,0.1)">🔍</div>
+        <h3>Track Complaint</h3>
+        <p>Real-time tracking with progress updates from Submitted → Assigned → In Progress → Resolved.</p>
+        <div class="srv-arr">Track Now →</div>
+      </div>
+      <div class="srv-card" onclick="showSection('dept-sec')">
+        <div class="srv-icon" style="background:var(--orange-light)">🏛️</div>
+        <h3>View Departments</h3>
+        <p>Know which department handles your issue — PWD, Nagar Nigam, BDO, VDO, DM Office and more.</p>
+        <div class="srv-arr">Explore →</div>
+      </div>
+      <div class="srv-card" onclick="showPage('kyc')">
+        <div class="srv-icon" style="background:rgba(124,58,237,0.1)">🏙️</div>
+        <h3>Know Your City</h3>
+        <p>Explore district officials, tourism spots, villages, and blocks in your city.</p>
+        <div class="srv-arr">Explore →</div>
+      </div>
+      <div class="srv-card" onclick="showPage('services')">
+        <div class="srv-icon" style="background:rgba(251,191,36,0.1)">📊</div>
+        <h3>Transparency Dashboard</h3>
+        <p>View department-wise complaint statistics, resolution times, and overall performance metrics.</p>
+        <div class="srv-arr">View Stats →</div>
+      </div>
+      <div class="srv-card" onclick="openModal('auth-overlay')">
+        <div class="srv-icon" style="background:rgba(224,36,36,0.1)">🤖</div>
+        <h3>AI-Based Suggestions</h3>
+        <p>Smart category detection and automatic department routing using AI for faster resolution.</p>
+        <div class="srv-arr">Try Now →</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS BAR -->
+  <div class="stats-bar">
+    <div><div class="sb-num" data-target="4892">0</div><div class="sb-label">📋 Total Complaints</div></div>
+    <div><div class="sb-num" data-target="3641">0</div><div class="sb-label">✅ Resolved</div></div>
+    <div><div class="sb-num" data-target="847">0</div><div class="sb-label">⏳ Pending</div></div>
+    <div><div class="sb-num" data-target="404">0</div><div class="sb-label">🔄 In Progress</div></div>
+    <div><div class="sb-num" data-target="8">0</div><div class="sb-label">🏛️ Departments</div></div>
+    <div><div class="sb-num" data-target="214">0</div><div class="sb-label">🏘️ Villages</div></div>
+  </div>
+
+  <!-- DEPARTMENTS -->
+  <section id="dept-sec">
+    <div class="sec-center">
+      <div class="sec-tag orange">🏛️ Government Departments</div>
+      <h2 class="sec-title">Departments We Connect You With</h2>
+      <p class="sec-sub">Your complaint is automatically routed to the right authority based on category</p>
+    </div>
+    <div class="dept-grid">
+      <div class="dept-card" onclick="toast('info','Pradhan','Gram level governance and welfare schemes')">
+        <div class="dept-emoji">👨‍⚖️</div>
+        <div class="dept-name">Pradhan</div>
+        <div class="dept-count">127 complaints</div>
+      </div>
+      <div class="dept-card" onclick="toast('info','VDO','Village Development Officer')">
+        <div class="dept-emoji">🏘️</div>
+        <div class="dept-name">VDO</div>
+        <div class="dept-count">89 complaints</div>
+      </div>
+      <div class="dept-card" onclick="toast('info','BDO','Block Development Officer')">
+        <div class="dept-emoji">🏗️</div>
+        <div class="dept-name">BDO</div>
+        <div class="dept-count">204 complaints</div>
+      </div>
+      <div class="dept-card" onclick="toast('info','Vikas Bhawan','District development authority')">
+        <div class="dept-emoji">🏛️</div>
+        <div class="dept-name">Vikas Bhawan</div>
+        <div class="dept-count">156 complaints</div>
+      </div>
+      <div class="dept-card" onclick="toast('info','Samaj Kalyan','Social welfare department')">
+        <div class="dept-emoji">🤝</div>
+        <div class="dept-name">Samaj Kalyan</div>
+        <div class="dept-count">98 complaints</div>
+      </div>
+      <div class="dept-card" onclick="toast('info','PWD','Public Works Department — roads & infrastructure')">
+        <div class="dept-emoji">🛣️</div>
+        <div class="dept-name">PWD</div>
+        <div class="dept-count">312 complaints</div>
+      </div>
+      <div class="dept-card" onclick="toast('info','Nagar Nigam','Municipal corporation — sanitation, lights, water')">
+        <div class="dept-emoji">🏙️</div>
+        <div class="dept-name">Nagar Nigam</div>
+        <div class="dept-count">487 complaints</div>
+      </div>
+      <div class="dept-card" onclick="toast('info','DM Office','District Magistrate — escalation & oversight')">
+        <div class="dept-emoji">⚖️</div>
+        <div class="dept-name">DM Office</div>
+        <div class="dept-count">63 complaints</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- TESTIMONIALS -->
+  <section>
+    <div class="sec-center">
+      <div class="sec-tag">💬 Citizens Speak</div>
+      <h2 class="sec-title">Real Impact, Real Stories</h2>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px">
+      <div class="srv-card">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+          <div class="off-avatar" style="width:48px;height:48px;font-size:18px">R</div>
+          <div><div style="font-weight:700">Rajesh Kumar</div><div style="font-size:12px;color:var(--text3)">Ward 7, Lucknow</div></div>
+          <div style="margin-left:auto;font-size:18px">⭐⭐⭐⭐⭐</div>
+        </div>
+        <p style="font-size:13px;color:var(--text3);line-height:1.75">"My pothole complaint was resolved in just 3 days! I could track every update on Nagar Setu. Amazing platform."</p>
+      </div>
+      <div class="srv-card">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+          <div class="off-avatar" style="width:48px;height:48px;font-size:18px;background:linear-gradient(135deg,var(--green),#059669)">P</div>
+          <div><div style="font-weight:700">Priya Mishra</div><div style="font-size:12px;color:var(--text3)">Village Bhatpur</div></div>
+          <div style="margin-left:auto;font-size:18px">⭐⭐⭐⭐⭐</div>
+        </div>
+        <p style="font-size:13px;color:var(--text3);line-height:1.75">"The water supply issue in our colony was fixed after I raised a complaint. For the first time, authorities actually responded!"</p>
+      </div>
+      <div class="srv-card">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+          <div class="off-avatar" style="width:48px;height:48px;font-size:18px;background:linear-gradient(135deg,var(--orange),var(--orange-dark))">A</div>
+          <div><div style="font-weight:700">Anil Sharma</div><div style="font-size:12px;color:var(--text3)">Block Head, Bakshi Ka Talab</div></div>
+          <div style="margin-left:auto;font-size:18px">⭐⭐⭐⭐</div>
+        </div>
+        <p style="font-size:13px;color:var(--text3);line-height:1.75">"As an official, Nagar Setu has made our work much more organized. We can track, assign, and resolve complaints efficiently."</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="nav-brand"><span class="n1">NAGAR </span><span class="n2">SETU</span></div>
+        <p>District-level civic complaint management connecting citizens with government authorities for transparent, accountable governance.</p>
+        <div style="margin-top:16px;font-size:12px;color:var(--text4)">📍 Uttar Pradesh, India</div>
+      </div>
+      <div class="footer-col">
+        <h5>Platform</h5>
+        <a href="#" onclick="openModal('auth-overlay')">Raise Complaint</a>
+        <a href="#" onclick="openModal('track-overlay')">Track Status</a>
+        <a href="#" onclick="showPage('services')">Transparency Dashboard</a>
+        <a href="#" onclick="showPage('kyc')">Know Your City</a>
+      </div>
+      <div class="footer-col">
+        <h5>Departments</h5>
+        <a href="#">PWD</a><a href="#">Nagar Nigam</a>
+        <a href="#">BDO / VDO</a><a href="#">DM Office</a>
+        <a href="#">Samaj Kalyan</a>
+      </div>
+      <div class="footer-col">
+        <h5>Legal</h5>
+        <a href="#" onclick="showPage('privacy')">Privacy Policy</a>
+        <a href="#" onclick="showPage('privacy')">Terms of Use</a>
+        <a href="#" onclick="toast('info','RTI','RTI portal coming soon')">RTI Portal</a>
+        <a href="#" onclick="toast('info','Help','helpdesk@nagarsetu.gov.in')">Help Desk</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2026 Nagar Setu · Government of Uttar Pradesh · Digital India Initiative</div>
+      <div class="social-row">
+        <div class="soc-btn" onclick="toast('info','Twitter/X','@NagarSetu_UP')">𝕏</div>
+        <div class="soc-btn" onclick="toast('info','Facebook','fb.com/NagarSetu')">f</div>
+        <div class="soc-btn" onclick="toast('info','WhatsApp','Helpline: 1800-XXX-XXXX')">💬</div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════════════
+     ABOUT PAGE
+══════════════════════════════════════════ -->
+<div id="about-page" class="page">
+  <div style="padding-top:68px">
+    <div class="about-hero">
+      <div>
+        <div class="sec-tag" style="display:inline-block;margin-bottom:14px">ℹ️ About Nagar Setu</div>
+        <h2 class="sec-title" style="text-align:left">Bridging the Gap Between<br><span style="color:var(--blue)">Citizens</span> & <span style="color:var(--orange)">Government</span></h2>
+        <p style="font-size:15px;color:var(--text3);line-height:1.8;margin:16px 0 28px">Nagar Setu (meaning "City Bridge") is a district-level civic complaint management platform developed under the Digital India initiative. It provides a transparent, accountable, and efficient channel for citizens to report issues and for authorities to respond.</p>
+        <div style="display:flex;gap:14px;flex-wrap:wrap">
+          <button class="btn-primary" onclick="openModal('auth-overlay')">📝 Get Started Free</button>
+          <button class="btn-outline" onclick="showPage('services')">View Features →</button>
+        </div>
+      </div>
+      <div class="about-visual">
+        <div class="timeline">
+          <div class="tl-item"><div class="tl-dot">1</div><div class="tl-content"><h4>Citizen Registers</h4><p>Sign up with mobile/email, get verified, and access the platform</p></div></div>
+          <div class="tl-item"><div class="tl-dot">2</div><div class="tl-content"><h4>Complaint Filed</h4><p>Fill form with category, description, photo & location. Get complaint ID</p></div></div>
+          <div class="tl-item"><div class="tl-dot">3</div><div class="tl-content"><h4>Auto-Routed to Department</h4><p>System assigns complaint to relevant department via routing logic</p></div></div>
+          <div class="tl-item"><div class="tl-dot">4</div><div class="tl-content"><h4>Authority Takes Action</h4><p>Officer reviews, updates status, uploads resolution proof</p></div></div>
+          <div class="tl-item"><div class="tl-dot" style="background:var(--green)">✓</div><div class="tl-content"><h4>Complaint Resolved</h4><p>Citizen notified, satisfaction rating collected, complaint closed</p></div></div>
+        </div>
+      </div>
+    </div>
+
+    <section>
+      <div class="sec-center">
+        <div class="sec-tag">🎯 Mission & Vision</div>
+        <h2 class="sec-title">Our Purpose</h2>
+      </div>
+      <div class="mission-grid">
+        <div class="mission-card"><h3>🎯 Mission</h3><p>To create a transparent, accountable, and citizen-first governance platform that empowers every resident of the district to report civic issues and receive timely resolution through digital means.</p></div>
+        <div class="mission-card"><h3>🔭 Vision</h3><p>A future where every citizen has direct access to their government, complaints are resolved within SLA timelines, and district governance data is publicly accessible and trustworthy.</p></div>
+        <div class="mission-card"><h3>👥 For Citizens</h3><p>File complaints from anywhere, track progress in real-time, hold authorities accountable, access district information, and participate in governance without visiting offices.</p></div>
+        <div class="mission-card"><h3>🏛️ For Government</h3><p>Streamlined complaint management, performance dashboards, SLA tracking, data-driven decision making, and improved public trust through transparency.</p></div>
+      </div>
+    </section>
+
+    <section style="background:var(--bg3);margin:0;padding:60px 5%">
+      <div class="sec-center">
+        <div class="sec-tag">📊 Key Benefits</div>
+        <h2 class="sec-title">Why Nagar Setu Works</h2>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px">
+        <div class="srv-card"><div class="srv-icon" style="background:var(--blue-light)">⚡</div><h3>Fast Resolution</h3><p>Average complaint resolution time reduced by 60% compared to traditional methods</p></div>
+        <div class="srv-card"><div class="srv-icon" style="background:rgba(13,166,80,0.1)">🔍</div><h3>Full Transparency</h3><p>Every complaint status update is timestamped and publicly visible to the citizen</p></div>
+        <div class="srv-card"><div class="srv-icon" style="background:var(--orange-light)">📱</div><h3>Mobile First</h3><p>File and track complaints from any device, anywhere, anytime — no office visit needed</p></div>
+        <div class="srv-card"><div class="srv-icon" style="background:rgba(124,58,237,0.1)">🔄</div><h3>Auto-Routing</h3><p>Smart routing ensures your complaint reaches the right department instantly</p></div>
+      </div>
+    </section>
+
+    <footer style="background:var(--surface);border-top:1px solid var(--border);padding:24px 5%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+      <div style="font-size:12px;color:var(--text4)">© 2026 Nagar Setu · All Rights Reserved</div>
+      <button class="btn-primary" onclick="showPage('home')">← Back to Home</button>
+    </footer>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SERVICES PAGE
+══════════════════════════════════════════ -->
+<div id="services-page" class="page">
+  <div style="padding-top:68px">
+    <section style="background:linear-gradient(135deg,var(--bg),var(--bg3))">
+      <div class="sec-center">
+        <div class="sec-tag">⚙️ Our Services</div>
+        <h2 class="sec-title">Everything You Need in One Platform</h2>
+        <p class="sec-sub">Nagar Setu offers a complete suite of civic governance tools</p>
+      </div>
+
+      <div class="process-steps" style="margin-bottom:60px">
+        <div class="step-card"><div class="step-num">1</div><h3>Complaint Filing</h3><p>Multi-category complaint system with photo upload, GPS location, and auto-generated complaint ID</p></div>
+        <div class="step-card"><div class="step-num">2</div><h3>Smart Routing</h3><p>Category-based automatic routing to the correct department with duplicate detection</p></div>
+        <div class="step-card"><div class="step-num">3</div><h3>Real-time Tracking</h3><p>Visual progress tracker showing all stages from submission to resolution</p></div>
+        <div class="step-card"><div class="step-num">4</div><h3>SLA Management</h3><p>Deadline-based SLA timers for each department with escalation alerts</p></div>
+      </div>
+    </section>
+
+    <!-- TRANSPARENCY DASHBOARD with charts -->
+    <section>
+      <div class="sec-center">
+        <div class="sec-tag">📊 Transparency Dashboard</div>
+        <h2 class="sec-title">District-Level Analytics</h2>
+        <p class="sec-sub">Real-time statistics across all departments</p>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:30px">
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">📈 Monthly Complaints Trend</div></div>
+          <div class="panel-body"><div class="chart-wrap"><canvas id="chart-trend"></canvas></div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">🏛️ Department-wise Status</div></div>
+          <div class="panel-body"><div class="chart-wrap"><canvas id="chart-dept"></canvas></div></div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px">
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">📊 Status Breakdown</div></div>
+          <div class="panel-body"><div class="chart-wrap"><canvas id="chart-status"></canvas></div></div>
+        </div>
+        <div class="panel" style="grid-column:span 2">
+          <div class="panel-head"><div class="panel-title">⏱️ Avg. Resolution Time by Department (days)</div></div>
+          <div class="panel-body"><div class="chart-wrap"><canvas id="chart-res"></canvas></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section style="background:var(--bg3);margin:0;padding:60px 5%">
+      <div class="sec-center">
+        <div class="sec-tag">🤖 AI Features (Coming Soon)</div>
+        <h2 class="sec-title">Smart Governance Tools</h2>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px">
+        <div class="srv-card"><div class="srv-icon" style="background:rgba(124,58,237,0.1)">🧠</div><h3>AI Category Detection</h3><p>Automatically detect complaint category from description text using NLP</p></div>
+        <div class="srv-card"><div class="srv-icon" style="background:rgba(251,191,36,0.1)">🔁</div><h3>Duplicate Detection</h3><p>Smart deduplication prevents filing of same complaints multiple times</p></div>
+        <div class="srv-card"><div class="srv-icon" style="background:var(--blue-light)">📅</div><h3>SLA Prediction</h3><p>AI predicts expected resolution time based on complaint type and department load</p></div>
+      </div>
+    </section>
+
+    <footer style="background:var(--surface);border-top:1px solid var(--border);padding:24px 5%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+      <div style="font-size:12px;color:var(--text4)">© 2026 Nagar Setu</div>
+      <button class="btn-primary" onclick="showPage('home')">← Back to Home</button>
+    </footer>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PRIVACY PAGE
+══════════════════════════════════════════ -->
+<div id="privacy-page" class="page">
+  <div class="privacy-content">
+    <div class="sec-tag" style="display:inline-block;margin-bottom:14px">🔒 Privacy Policy</div>
+    <h1>Privacy Policy</h1>
+    <p class="sub">Last Updated: April 2026 · Effective immediately</p>
+
+    <div class="priv-section">
+      <h2>1. Information We Collect</h2>
+      <p>Nagar Setu collects the following types of information from registered citizens and officials:</p>
+      <ul>
+        <li>Personal identification: Name, mobile number, email address, Aadhaar (optional)</li>
+        <li>Location data: GPS coordinates and address for complaint geolocation</li>
+        <li>Complaint data: Category, description, uploaded photos, status updates</li>
+        <li>Device information: Browser type, IP address for security purposes</li>
+      </ul>
+    </div>
+    <div class="priv-section">
+      <h2>2. How We Use Your Information</h2>
+      <p>Your information is used exclusively for civic complaint management purposes:</p>
+      <ul>
+        <li>Routing complaints to the appropriate government department</li>
+        <li>Sending status updates via SMS/email notifications</li>
+        <li>Generating anonymized district-level analytics</li>
+        <li>Preventing duplicate complaints and fraud detection</li>
+        <li>Complying with RTI (Right to Information) obligations</li>
+      </ul>
+    </div>
+    <div class="priv-section">
+      <h2>3. Data Sharing & Disclosure</h2>
+      <p>We do not sell, trade, or rent your personal information. Data may be shared with:</p>
+      <ul>
+        <li>Government departments and officials solely for complaint resolution</li>
+        <li>Auditors and inspectors under RTI and accountability frameworks</li>
+        <li>Law enforcement agencies when legally required</li>
+      </ul>
+    </div>
+    <div class="priv-section">
+      <h2>4. Data Security</h2>
+      <p>We implement industry-standard security measures including JWT-based authentication, HTTPS encryption, and PostgreSQL row-level security to protect your data. All passwords are hashed using bcrypt.</p>
+    </div>
+    <div class="priv-section">
+      <h2>5. Your Rights</h2>
+      <ul>
+        <li>Access your personal data and complaint history at any time</li>
+        <li>Request correction of inaccurate information</li>
+        <li>Request deletion of your account (complaints remain for public record)</li>
+        <li>Withdraw consent for optional data collection</li>
+      </ul>
+    </div>
+    <div class="priv-section">
+      <h2>6. Cookies</h2>
+      <p>We use session cookies for authentication only. No third-party tracking or advertising cookies are used on this platform.</p>
+    </div>
+    <div class="priv-section">
+      <h2>7. Contact</h2>
+      <p>For privacy concerns, contact our Data Protection Officer at: <strong style="color:var(--blue)">privacy@nagarsetu.gov.in</strong> or call the helpline: <strong style="color:var(--blue)">1800-XXX-XXXX</strong> (Toll Free)</p>
+    </div>
+
+    <button class="btn-primary" onclick="showPage('home')">← Back to Home</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     KNOW YOUR CITY PAGE
+══════════════════════════════════════════ -->
+<div id="kyc-page" class="page">
+  <div style="padding-top:68px">
+    <section>
+      <div class="sec-center">
+        <div class="sec-tag">🏙️ Know Your City</div>
+        <h2 class="sec-title">Explore Your District</h2>
+        <p class="sec-sub">Learn about your officials, tourism spots, villages and blocks</p>
+      </div>
+
+      <div class="kyc-tabs">
+        <button class="kyc-tab active" onclick="setKycTab('officials',this)">👥 Officials</button>
+        <button class="kyc-tab" onclick="setKycTab('tourism',this)">🏛️ Tourism</button>
+        <button class="kyc-tab" onclick="setKycTab('blocks',this)">🏘️ Villages & Blocks</button>
+      </div>
+
+      <div id="kyc-officials" class="kyc-content active">
+        <div class="officials-grid">
+          <div class="off-card"><div class="off-avatar">DM</div><div class="off-name">Shri Abhishek Prakash</div><div class="off-role">District Magistrate</div><div class="off-dept">DM Office · IAS 2014</div></div>
+          <div class="off-card"><div class="off-avatar" style="background:linear-gradient(135deg,var(--orange),var(--orange-dark))">SP</div><div class="off-name">Shri Rahul Kumar Singh</div><div class="off-role">Superintendent of Police</div><div class="off-dept">Police Department · IPS 2016</div></div>
+          <div class="off-card"><div class="off-avatar" style="background:linear-gradient(135deg,var(--green),#059669)">CDO</div><div class="off-name">Smt. Priya Sharma</div><div class="off-role">Chief Development Officer</div><div class="off-dept">Vikas Bhawan · PCS 2012</div></div>
+          <div class="off-card"><div class="off-avatar" style="background:linear-gradient(135deg,var(--purple),#5B21B6)">PWD</div><div class="off-name">Shri Anil Verma</div><div class="off-role">Executive Engineer, PWD</div><div class="off-dept">Public Works Department</div></div>
+          <div class="off-card"><div class="off-avatar" style="background:linear-gradient(135deg,#0891b2,#0E7490)">MO</div><div class="off-name">Dr. Sunita Mishra</div><div class="off-role">Chief Medical Officer</div><div class="off-dept">Health Department</div></div>
+          <div class="off-card"><div class="off-avatar" style="background:linear-gradient(135deg,#D97706,#B45309)">EO</div><div class="off-name">Shri Manoj Gupta</div><div class="off-role">Executive Officer, Nagar Palika</div><div class="off-dept">Nagar Nigam</div></div>
+          <div class="off-card"><div class="off-avatar" style="background:linear-gradient(135deg,#DC2626,#B91C1C)">BDO</div><div class="off-name">Smt. Kavita Singh</div><div class="off-role">Block Development Officer</div><div class="off-dept">BDO Office, Sadar Block</div></div>
+          <div class="off-card"><div class="off-avatar" style="background:linear-gradient(135deg,#059669,#047857)">SK</div><div class="off-name">Shri Deepak Yadav</div><div class="off-role">District Social Welfare Officer</div><div class="off-dept">Samaj Kalyan Vibhag</div></div>
+        </div>
+      </div>
+
+      <div id="kyc-tourism" class="kyc-content">
+        <div class="tourism-grid">
+          <div class="tour-card"><div class="tour-img" style="background:var(--blue-light)">🕌</div><div class="tour-body"><div class="tour-name">Imambara Mosque</div><div class="tour-desc">A historic 18th century mosque with unique labyrinthine architecture. A UNESCO heritage site candidate.</div><div class="tour-tag">🏛️ Heritage · Open 6AM–8PM</div></div></div>
+          <div class="tour-card"><div class="tour-img" style="background:rgba(13,166,80,0.1)">🌿</div><div class="tour-body"><div class="tour-name">Kukrail Forest Reserve</div><div class="tour-desc">Lush 71-acre forest reserve and crocodile rehabilitation center. Popular eco-tourism destination.</div><div class="tour-tag">🌳 Nature · Open 9AM–5PM</div></div></div>
+          <div class="tour-card"><div class="tour-img" style="background:var(--orange-light)">🏺</div><div class="tour-body"><div class="tour-name">State Museum</div><div class="tour-desc">Home to 1 lakh+ artifacts spanning from pre-historic era to colonial period. Must-visit for history lovers.</div><div class="tour-tag">🎨 Cultural · Closed Monday</div></div></div>
+          <div class="tour-card"><div class="tour-img" style="background:rgba(124,58,237,0.1)">🌅</div><div class="tour-body"><div class="tour-name">Gomti Riverfront</div><div class="tour-desc">Beautifully developed 6km riverfront with parks, boat rides, and evening light shows.</div><div class="tour-tag">🚤 Leisure · Open 24 hrs</div></div></div>
+          <div class="tour-card"><div class="tour-img" style="background:rgba(251,191,36,0.1)">🕍</div><div class="tour-body"><div class="tour-name">Dilkusha Kothi</div><div class="tour-desc">Ruins of an early 18th century country house set amidst a beautiful forest garden.</div><div class="tour-tag">🏰 Heritage · Sunrise–Sunset</div></div></div>
+          <div class="tour-card"><div class="tour-img" style="background:rgba(224,36,36,0.1)">🎡</div><div class="tour-body"><div class="tour-name">Ambedkar Park</div><div class="tour-desc">A grand memorial park with stunning sandstone architecture and sculptures. Open all year.</div><div class="tour-tag">🌸 Park · Open 6AM–9PM</div></div></div>
+        </div>
+      </div>
+
+      <div id="kyc-blocks" class="kyc-content">
+        <div style="margin-bottom:24px">
+          <h3 style="font-size:18px;font-weight:700;margin-bottom:6px">District Blocks & Villages</h3>
+          <p style="font-size:14px;color:var(--text3)">Our platform covers all 8 blocks and 214+ villages in the district</p>
+        </div>
+        <div class="blocks-list">
+          <div class="block-card"><div class="block-ico">🏙️</div><div><div class="block-name">Sadar Block</div><div class="block-count">42 villages · 1,24,000 pop.</div></div></div>
+          <div class="block-card"><div class="block-ico">🏘️</div><div><div class="block-name">Bakshi Ka Talab</div><div class="block-count">38 villages · 98,000 pop.</div></div></div>
+          <div class="block-card"><div class="block-ico">🌾</div><div><div class="block-name">Malihabad</div><div class="block-count">29 villages · 76,000 pop.</div></div></div>
+          <div class="block-card"><div class="block-ico">🏡</div><div><div class="block-name">Gosainganj</div><div class="block-count">31 villages · 82,000 pop.</div></div></div>
+          <div class="block-card"><div class="block-ico">🌳</div><div><div class="block-name">Mohanlalganj</div><div class="block-count">27 villages · 68,000 pop.</div></div></div>
+          <div class="block-card"><div class="block-ico">🏚️</div><div><div class="block-name">Chinhat</div><div class="block-count">18 villages · 54,000 pop.</div></div></div>
+          <div class="block-card"><div class="block-ico">🌻</div><div><div class="block-name">Kakori</div><div class="block-count">22 villages · 61,000 pop.</div></div></div>
+          <div class="block-card"><div class="block-ico">🌄</div><div><div class="block-name">Itaunja</div><div class="block-count">17 villages · 45,000 pop.</div></div></div>
+          <div class="block-card"><div class="block-ico">🏕️</div><div><div class="block-name">Amausi</div><div class="block-count">19 villages · 52,000 pop.</div></div></div>
+          <div class="block-card"><div class="block-ico">🏞️</div><div><div class="block-name">Malhour</div><div class="block-count">21 villages · 58,000 pop.</div></div></div>
+          <div class="block-card"><div class="block-ico">🌿</div><div><div class="block-name">Banthra</div><div class="block-count">16 villages · 43,000 pop.</div></div></div>
+          <div class="block-card"><div class="block-ico">🏡</div><div><div class="block-name">Ghaila</div><div class="block-count">14 villages · 38,000 pop.</div></div></div>
+        </div>
+      </div>
+    </section>
+    <footer style="background:var(--surface);border-top:1px solid var(--border);padding:24px 5%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+      <div style="font-size:12px;color:var(--text4)">© 2026 Nagar Setu</div>
+      <button class="btn-primary" onclick="showPage('home')">← Back to Home</button>
+    </footer>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     CITIZEN DASHBOARD
+══════════════════════════════════════════ -->
+<div id="citizen-page" class="page">
+  <div class="dash-layout">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-head">Navigation</div>
+      <button class="sb-item active" onclick="setDashSection('cit-home',this)"><span class="sb-ico">🏠</span> Dashboard</button>
+      <button class="sb-item" onclick="setDashSection('cit-raise',this)"><span class="sb-ico">📝</span> Raise Complaint<span class="sb-badge">New</span></button>
+      <button class="sb-item" onclick="setDashSection('cit-track',this)"><span class="sb-ico">🔍</span> My Complaints</button>
+      <button class="sb-item" onclick="setDashSection('cit-notif',this)"><span class="sb-ico">🔔</span> Notifications<span class="sb-badge">3</span></button>
+      <div style="flex:1"></div>
+      <button class="sb-item" onclick="showPage('home')"><span class="sb-ico">🚪</span> Logout</button>
+    </div>
+
+    <!-- Main -->
+    <div class="dash-main">
+      <!-- HOME SECTION -->
+      <div id="cit-home" class="dash-section active">
+        <div class="dash-top">
+          <div class="dash-greet">
+            <h2>🙏 Welcome, Ramesh Kumar</h2>
+            <p>Citizen ID: CIT-2024-00847 · Ward 12 · Lucknow</p>
+          </div>
+          <button class="btn-primary" onclick="setDashSection('cit-raise',document.querySelector('[onclick*=cit-raise]'))">+ New Complaint</button>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-top"><div class="kpi-ico" style="background:var(--blue-light)">📋</div><span class="kpi-change up">Total</span></div><div class="kpi-num">12</div><div class="kpi-label">Complaints Filed</div></div>
+          <div class="kpi-card"><div class="kpi-top"><div class="kpi-ico" style="background:rgba(13,166,80,0.1)">✅</div><span class="kpi-change up">+2 this week</span></div><div class="kpi-num">8</div><div class="kpi-label">Resolved</div></div>
+          <div class="kpi-card"><div class="kpi-top"><div class="kpi-ico" style="background:var(--orange-light)">⏳</div><span class="kpi-change down">SLA: 3 days</span></div><div class="kpi-num">3</div><div class="kpi-label">Pending</div></div>
+          <div class="kpi-card"><div class="kpi-top"><div class="kpi-ico" style="background:rgba(251,191,36,0.1)">🔄</div><span class="kpi-change">Active</span></div><div class="kpi-num">1</div><div class="kpi-label">In Progress</div></div>
+        </div>
+
+        <!-- Active Complaint Progress -->
+        <div class="panel" style="margin-bottom:20px">
+          <div class="panel-head">
+            <div class="panel-title">🔄 Active Complaint — NS-2024-10842</div>
+            <span class="c-badge badge-orange">In Progress</span>
+          </div>
+          <div class="panel-body">
+            <div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:16px">
+              <div class="c-icon blue">🛣️</div>
+              <div>
+                <h4 style="font-size:15px;font-weight:700">Pothole on Vikas Nagar Main Road</h4>
+                <p style="font-size:13px;color:var(--text3)">📍 Vikas Nagar, Ward 12 · Dept: PWD · Filed: Apr 5, 2026</p>
+              </div>
+            </div>
+            <div class="progress-track">
+              <div class="pt-step done"><div class="pt-dot">✓</div><div class="pt-label">Submitted</div></div>
+              <div class="pt-step done"><div class="pt-dot">✓</div><div class="pt-label">Assigned</div></div>
+              <div class="pt-step current"><div class="pt-dot">🔧</div><div class="pt-label">In Progress</div></div>
+              <div class="pt-step"><div class="pt-dot">✅</div><div class="pt-label">Resolved</div></div>
+            </div>
+            <div style="background:var(--bg3);border-radius:var(--radius-sm);padding:12px 16px;margin-top:12px;font-size:13px;color:var(--text3)">
+              <strong style="color:var(--orange)">Latest Update (Apr 7, 2026):</strong> PWD team has been dispatched. Work expected to be completed by April 10, 2026.
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Complaints Table -->
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">📋 Recent Complaints</div>
+            <button class="btn-outline" style="padding:7px 16px;font-size:12px" onclick="setDashSection('cit-track',document.querySelector('[onclick*=cit-track]'))">View All</button>
+          </div>
+          <div class="panel-body" style="padding:0">
+            <div style="overflow-x:auto">
+              <table class="c-table">
+                <thead><tr><th>Complaint ID</th><th>Category</th><th>Description</th><th>Date</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr><td style="font-family:monospace;font-weight:700;color:var(--blue)">NS-2024-10842</td><td>🛣️ PWD</td><td>Pothole on Vikas Nagar Road</td><td>Apr 5</td><td><span class="c-badge badge-orange">In Progress</span></td></tr>
+                  <tr><td style="font-family:monospace;font-weight:700;color:var(--blue)">NS-2024-10791</td><td>💡 Nagar Nigam</td><td>Street lights not working, Colony B</td><td>Apr 1</td><td><span class="c-badge badge-green">Resolved</span></td></tr>
+                  <tr><td style="font-family:monospace;font-weight:700;color:var(--blue)">NS-2024-10744</td><td>🚰 VDO</td><td>Water supply irregular for 1 week</td><td>Mar 28</td><td><span class="c-badge badge-green">Resolved</span></td></tr>
+                  <tr><td style="font-family:monospace;font-weight:700;color:var(--blue)">NS-2024-10702</td><td>🏗️ BDO</td><td>Open drain causing flooding near market</td><td>Mar 20</td><td><span class="c-badge badge-green">Resolved</span></td></tr>
+                  <tr><td style="font-family:monospace;font-weight:700;color:var(--blue)">NS-2024-10658</td><td>🤝 Samaj Kalyan</td><td>Pension scheme not credited for 2 months</td><td>Mar 15</td><td><span class="c-badge badge-yellow">Pending</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RAISE COMPLAINT SECTION -->
+      <div id="cit-raise" class="dash-section">
+        <div class="dash-top">
+          <div class="dash-greet">
+            <h2>📝 Raise New Complaint</h2>
+            <p>Fill the form below — we'll route it to the right department automatically</p>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 380px;gap:24px;align-items:start">
+          <div class="panel">
+            <div class="panel-head"><div class="panel-title">Complaint Details</div></div>
+            <div class="panel-body">
+              <div class="form-group">
+                <label class="form-label">Category *</label>
+                <select class="form-select" id="complaint-cat" onchange="autoRoute()">
+                  <option value="">— Select Category —</option>
+                  <option value="PWD">🛣️ Roads & Infrastructure (PWD)</option>
+                  <option value="Nagar Nigam">💡 Electricity & Sanitation (Nagar Nigam)</option>
+                  <option value="VDO">🚰 Water Supply (VDO)</option>
+                  <option value="BDO">🏗️ Drainage & Development (BDO)</option>
+                  <option value="Samaj Kalyan">🤝 Social Welfare (Samaj Kalyan)</option>
+                  <option value="Pradhan">👨‍⚖️ Village Level Issue (Pradhan)</option>
+                  <option value="Vikas Bhawan">🏛️ Development Projects (Vikas Bhawan)</option>
+                  <option value="DM Office">⚖️ Serious / Escalation (DM Office)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Complaint Title *</label>
+                <input type="text" class="form-input" placeholder="Brief title of your complaint...">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Detailed Description *</label>
+                <textarea class="form-textarea" placeholder="Describe the issue in detail — when did it start, what impact it has, etc." style="min-height:120px"></textarea>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Ward / Village *</label>
+                  <input type="text" class="form-input" placeholder="e.g. Ward 12">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Landmark</label>
+                  <input type="text" class="form-input" placeholder="Nearest landmark">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">📸 Upload Photo Evidence</label>
+                <div class="upload-zone" onclick="toast('info','Upload','Select photo from device')">
+                  <div class="u-ico">📷</div>
+                  <p>Click to upload or drag & drop</p>
+                  <p style="font-size:11px;margin-top:4px">JPG, PNG up to 5MB</p>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">📍 Pin Location on Map</label>
+                <div class="map-ph" onclick="toast('info','Map','Tap to pin your location on the map')">
+                  🗺️
+                  <p>Tap to select location</p>
+                </div>
+              </div>
+              <button class="btn-primary" style="width:100%;padding:13px;font-size:15px;margin-top:6px" onclick="submitComplaint()">🚀 Submit Complaint</button>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <div class="panel">
+              <div class="panel-head"><div class="panel-title">🤖 Smart Routing</div></div>
+              <div class="panel-body">
+                <div id="routing-result" style="text-align:center;padding:16px">
+                  <div style="font-size:36px;margin-bottom:8px">🏛️</div>
+                  <div style="font-size:13px;color:var(--text3)">Select a category to see which department handles your complaint</div>
+                </div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><div class="panel-title">📋 Guidelines</div></div>
+              <div class="panel-body">
+                <div style="font-size:13px;color:var(--text3);line-height:1.8">
+                  <div style="margin-bottom:8px">✅ Be specific and factual in description</div>
+                  <div style="margin-bottom:8px">✅ Upload clear photo evidence</div>
+                  <div style="margin-bottom:8px">✅ Add precise location details</div>
+                  <div style="margin-bottom:8px">⚠️ Duplicate complaints may be merged</div>
+                  <div>⏱️ SLA: Most complaints resolved in 7–15 days</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MY COMPLAINTS SECTION -->
+      <div id="cit-track" class="dash-section">
+        <div class="dash-top">
+          <div class="dash-greet">
+            <h2>🔍 My Complaints</h2>
+            <p>Complete history of all your filed complaints</p>
+          </div>
+          <div style="display:flex;gap:10px">
+            <select class="form-select" style="width:auto;padding:9px 14px">
+              <option>All Status</option><option>Pending</option><option>In Progress</option><option>Resolved</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="complaint-detail">
+            <div class="cd-top">
+              <div class="cd-ico">🛣️</div>
+              <div class="cd-info">
+                <div class="cd-id">NS-2024-10842 · PWD Department</div>
+                <div class="cd-title">Pothole on Vikas Nagar Main Road causing accidents</div>
+                <div class="cd-meta">📍 Vikas Nagar, Ward 12 · Filed: Apr 5, 2026 · Officer: Er. Suresh Kumar</div>
+              </div>
+              <span class="c-badge badge-orange">In Progress</span>
+            </div>
+            <div class="sla-bar"><div class="sla-top"><span>⏱️ SLA Progress</span><span>7/15 days</span></div><div class="sla-track"><div class="sla-fill" style="width:47%"></div></div></div>
+            <div class="progress-track" style="margin:14px 0">
+              <div class="pt-step done"><div class="pt-dot">✓</div><div class="pt-label">Submitted</div></div>
+              <div class="pt-step done"><div class="pt-dot">✓</div><div class="pt-label">Assigned</div></div>
+              <div class="pt-step current"><div class="pt-dot">🔧</div><div class="pt-label">In Progress</div></div>
+              <div class="pt-step"><div class="pt-dot">✅</div><div class="pt-label">Resolved</div></div>
+            </div>
+            <div class="cd-actions">
+              <button class="btn-outline" style="padding:7px 14px;font-size:12px" onclick="toast('info','Timeline','Updated: Apr 7 — Team dispatched')">View Timeline</button>
+              <button class="btn-outline" style="padding:7px 14px;font-size:12px;border-color:var(--red);color:var(--red)" onclick="toast('warning','Escalate','Are you sure you want to escalate to DM Office?')">⚠️ Escalate</button>
+            </div>
+          </div>
+
+          <div class="complaint-detail">
+            <div class="cd-top">
+              <div class="cd-ico orange">💡</div>
+              <div class="cd-info">
+                <div class="cd-id">NS-2024-10791 · Nagar Nigam</div>
+                <div class="cd-title">3 street lights not working in Colony B for 2 weeks</div>
+                <div class="cd-meta">📍 Colony B, Ward 12 · Filed: Apr 1, 2026 · Resolved: Apr 4, 2026</div>
+              </div>
+              <span class="c-badge badge-green">Resolved ✅</span>
+            </div>
+            <div class="progress-track" style="margin:14px 0">
+              <div class="pt-step done"><div class="pt-dot">✓</div><div class="pt-label">Submitted</div></div>
+              <div class="pt-step done"><div class="pt-dot">✓</div><div class="pt-label">Assigned</div></div>
+              <div class="pt-step done"><div class="pt-dot">✓</div><div class="pt-label">In Progress</div></div>
+              <div class="pt-step done"><div class="pt-dot">✓</div><div class="pt-label">Resolved</div></div>
+            </div>
+            <div class="cd-actions">
+              <button class="btn-outline" style="padding:7px 14px;font-size:12px" onclick="toast('success','Feedback','Rating submitted: ⭐⭐⭐⭐⭐')">⭐ Rate Resolution</button>
+              <button class="btn-outline" style="padding:7px 14px;font-size:12px" onclick="toast('info','Proof','Resolution photo uploaded by officer')">📷 View Proof</button>
+            </div>
+          </div>
+
+          <div class="complaint-detail">
+            <div class="cd-top">
+              <div class="cd-ico" style="background:rgba(251,191,36,0.1)">🤝</div>
+              <div class="cd-info">
+                <div class="cd-id">NS-2024-10658 · Samaj Kalyan</div>
+                <div class="cd-title">Old age pension not credited for February & March 2026</div>
+                <div class="cd-meta">📍 Ward 12 · Filed: Mar 15, 2026 · Pending since 24 days</div>
+              </div>
+              <span class="c-badge badge-red">SLA Breached</span>
+            </div>
+            <div class="sla-bar" style="background:rgba(224,36,36,0.08)"><div class="sla-top" style="color:var(--red)"><span>⚠️ SLA Exceeded</span><span>24/15 days</span></div><div class="sla-track"><div class="sla-fill" style="width:100%;background:var(--red)"></div></div></div>
+            <div class="cd-actions">
+              <button class="btn-primary" onclick="toast('info','Escalated','Complaint escalated to DM Office. ID: NS-DM-2024-1147')">⚠️ Escalate to DM</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NOTIFICATIONS -->
+      <div id="cit-notif" class="dash-section">
+        <div class="dash-top"><div class="dash-greet"><h2>🔔 Notifications</h2><p>Stay updated on your complaint progress</p></div></div>
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">Recent Notifications</div><button class="btn-outline" style="padding:7px 16px;font-size:12px" onclick="toast('info','Cleared','All notifications marked as read')">Mark All Read</button></div>
+          <div class="panel-body" style="padding:0">
+            <div style="display:flex;flex-direction:column">
+              <div style="display:flex;gap:14px;padding:16px 22px;border-bottom:1px solid var(--border);background:var(--blue-light)">
+                <div style="font-size:24px">🔧</div>
+                <div style="flex:1"><div style="font-size:14px;font-weight:700;margin-bottom:3px">Complaint NS-10842 — Work Started</div><div style="font-size:12px;color:var(--text3)">PWD team has been dispatched. Work on the pothole at Vikas Nagar will begin today.</div><div style="font-size:11px;color:var(--blue);margin-top:6px;font-weight:600">Today, 9:30 AM · Unread</div></div>
+              </div>
+              <div style="display:flex;gap:14px;padding:16px 22px;border-bottom:1px solid var(--border)">
+                <div style="font-size:24px">✅</div>
+                <div style="flex:1"><div style="font-size:14px;font-weight:700;margin-bottom:3px">Complaint NS-10791 — Resolved!</div><div style="font-size:12px;color:var(--text3)">Street lights in Colony B have been repaired. Please confirm resolution or raise a re-complaint.</div><div style="font-size:11px;color:var(--text4);margin-top:6px;font-weight:600">Apr 4, 2026 · 4:15 PM</div></div>
+              </div>
+              <div style="display:flex;gap:14px;padding:16px 22px;border-bottom:1px solid var(--border)">
+                <div style="font-size:24px">👤</div>
+                <div style="flex:1"><div style="font-size:14px;font-weight:700;margin-bottom:3px">Complaint NS-10842 — Assigned to Officer</div><div style="font-size:12px;color:var(--text3)">Your complaint has been assigned to Er. Suresh Kumar, PWD. SLA: 15 days.</div><div style="font-size:11px;color:var(--text4);margin-top:6px;font-weight:600">Apr 5, 2026 · 11:00 AM</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     AUTHORITY DASHBOARD
+══════════════════════════════════════════ -->
+<div id="authority-page" class="page">
+  <div class="auth-dash-layout">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-head">Authority Panel</div>
+      <button class="sb-item active" onclick="setAuthSection('auth-home',this)"><span class="sb-ico">🏠</span> Dashboard</button>
+      <button class="sb-item" onclick="setAuthSection('auth-complaints',this)"><span class="sb-ico">📋</span> Assigned Complaints<span class="sb-badge">14</span></button>
+      <button class="sb-item" onclick="setAuthSection('auth-stats',this)"><span class="sb-ico">📊</span> Department Stats</button>
+      <button class="sb-item" onclick="setAuthSection('auth-officers',this)"><span class="sb-ico">👥</span> Officers</button>
+      <div style="flex:1"></div>
+      <button class="sb-item" onclick="showPage('home')"><span class="sb-ico">🚪</span> Logout</button>
+    </div>
+
+    <div class="dash-main">
+      <!-- AUTH HOME -->
+      <div id="auth-home" class="dash-section active">
+        <div class="dash-top">
+          <div class="dash-greet">
+            <h2>🏛️ PWD Department — Dashboard</h2>
+            <p>Executive Engineer: Er. Suresh Kumar · District: Lucknow</p>
+          </div>
+          <span class="c-badge badge-blue" style="font-size:13px;padding:8px 14px">🟢 Online</span>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-top"><div class="kpi-ico" style="background:var(--blue-light)">📋</div><span class="kpi-change up">This month</span></div><div class="kpi-num">47</div><div class="kpi-label">Total Assigned</div></div>
+          <div class="kpi-card"><div class="kpi-top"><div class="kpi-ico" style="background:rgba(13,166,80,0.1)">✅</div><span class="kpi-change up">↑ 8 this week</span></div><div class="kpi-num">31</div><div class="kpi-label">Resolved</div></div>
+          <div class="kpi-card"><div class="kpi-top"><div class="kpi-ico" style="background:var(--orange-light)">⚠️</div><span class="kpi-change down">SLA breach risk</span></div><div class="kpi-num">5</div><div class="kpi-label">SLA Near Breach</div></div>
+          <div class="kpi-card"><div class="kpi-top"><div class="kpi-ico" style="background:rgba(251,191,36,0.1)">⏱️</div><span class="kpi-change">Average</span></div><div class="kpi-num">8.4</div><div class="kpi-label">Avg. Resolution Days</div></div>
+        </div>
+
+        <!-- SLA Alerts -->
+        <div class="panel" style="margin-bottom:20px;border-color:rgba(224,36,36,0.2)">
+          <div class="panel-head" style="background:rgba(224,36,36,0.05)">
+            <div class="panel-title">⚠️ SLA Alerts — Urgent Action Needed</div>
+            <span class="c-badge badge-red">5 urgent</span>
+          </div>
+          <div class="panel-body" style="padding:0">
+            <div style="overflow-x:auto">
+              <table class="c-table">
+                <thead><tr><th>Complaint ID</th><th>Issue</th><th>Location</th><th>Days Pending</th><th>SLA</th><th>Action</th></tr></thead>
+                <tbody>
+                  <tr><td style="font-family:monospace;color:var(--red);font-weight:700">NS-2024-10658</td><td>Road cave-in, Colony C</td><td>Ward 8</td><td><strong style="color:var(--red)">16 days</strong></td><td><span class="c-badge badge-red">Breached</span></td><td><button class="btn-primary" style="padding:5px 12px;font-size:11px" onclick="toast('success','Updated','Status updated to In Progress')">Update</button></td></tr>
+                  <tr><td style="font-family:monospace;color:var(--orange);font-weight:700">NS-2024-10712</td><td>Flyover inspection needed</td><td>Hazratganj</td><td><strong style="color:var(--orange)">13 days</strong></td><td><span class="c-badge badge-orange">At Risk</span></td><td><button class="btn-primary" style="padding:5px 12px;font-size:11px" onclick="toast('success','Assigned','Team assigned to site')">Assign</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chart -->
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">📈 PWD Weekly Resolution Trend</div></div>
+          <div class="panel-body"><div class="chart-wrap"><canvas id="chart-auth-trend"></canvas></div></div>
+        </div>
+      </div>
+
+      <!-- ASSIGNED COMPLAINTS -->
+      <div id="auth-complaints" class="dash-section">
+        <div class="dash-top">
+          <div class="dash-greet">
+            <h2>📋 Assigned Complaints (14)</h2>
+            <p>All complaints assigned to PWD Department</p>
+          </div>
+          <select class="form-select" style="width:auto;padding:9px 14px">
+            <option>All</option><option>Pending</option><option>In Progress</option>
+          </select>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="complaint-detail">
+            <div class="cd-top">
+              <div class="cd-ico blue">🛣️</div>
+              <div class="cd-info">
+                <div class="cd-id">NS-2024-10842 · Citizen: Ramesh Kumar · Filed: Apr 5, 2026</div>
+                <div class="cd-title">Pothole on Vikas Nagar Main Road causing accidents</div>
+                <div class="cd-meta">📍 Vikas Nagar, Ward 12 · Assigned to: Er. Mohan Singh · SLA: Apr 20</div>
+              </div>
+              <span class="c-badge badge-orange">In Progress</span>
+            </div>
+            <div class="sla-bar"><div class="sla-top"><span>⏱️ SLA Progress</span><span>7/15 days left</span></div><div class="sla-track"><div class="sla-fill" style="width:47%"></div></div></div>
+            <div class="cd-actions">
+              <select class="form-select" style="width:auto;padding:7px 12px;font-size:12px">
+                <option>In Progress</option><option>Assigned</option><option>Resolved</option>
+              </select>
+              <button class="btn-primary" style="padding:7px 16px;font-size:12px" onclick="toast('success','Updated','Status updated & citizen notified via SMS')">✅ Update Status</button>
+              <button class="btn-outline" style="padding:7px 14px;font-size:12px" onclick="toast('info','Proof','Upload resolution photo to close complaint')">📷 Upload Proof</button>
+            </div>
+          </div>
+
+          <div class="complaint-detail">
+            <div class="cd-top">
+              <div class="cd-ico blue" style="background:rgba(232,119,34,0.1)">🏗️</div>
+              <div class="cd-info">
+                <div class="cd-id">NS-2024-10830 · Citizen: Suresh Yadav · Filed: Apr 3, 2026</div>
+                <div class="cd-title">Bridge guardrail broken on Gomti Nagar flyover — safety hazard</div>
+                <div class="cd-meta">📍 Gomti Nagar · Assigned to: Er. Priya Mishra · SLA: Apr 18</div>
+              </div>
+              <span class="c-badge badge-yellow">Assigned</span>
+            </div>
+            <div class="cd-actions">
+              <button class="btn-primary" style="padding:7px 16px;font-size:12px" onclick="toast('success','Updated','Moved to In Progress. Team notified.')">🔧 Mark In Progress</button>
+              <button class="btn-outline" style="padding:7px 14px;font-size:12px" onclick="toast('info','Inspect','Site inspection scheduled for tomorrow')">📅 Schedule Inspection</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DEPT STATS -->
+      <div id="auth-stats" class="dash-section">
+        <div class="dash-top"><div class="dash-greet"><h2>📊 Department Performance</h2><p>PWD Monthly Analytics</p></div></div>
+        <div class="perf-grid" style="margin-bottom:24px">
+          <div class="perf-card"><div style="font-size:13px;color:var(--text3);margin-bottom:8px">📊 Resolution Rate</div><div style="font-size:36px;font-weight:800;color:var(--green);font-family:'Playfair Display',serif">73.5%</div><div style="font-size:12px;color:var(--text3)">31 of 42 complaints resolved this month</div></div>
+          <div class="perf-card"><div style="font-size:13px;color:var(--text3);margin-bottom:8px">⏱️ Avg. Resolution Time</div><div style="font-size:36px;font-weight:800;color:var(--blue);font-family:'Playfair Display',serif">8.4d</div><div style="font-size:12px;color:var(--text3)">Target: ≤ 15 days · Well within SLA</div></div>
+          <div class="perf-card"><div style="font-size:13px;color:var(--text3);margin-bottom:8px">⚠️ SLA Breaches</div><div style="font-size:36px;font-weight:800;color:var(--red);font-family:'Playfair Display',serif">2</div><div style="font-size:12px;color:var(--text3)">Down from 5 last month · Improving</div></div>
+          <div class="perf-card"><div style="font-size:13px;color:var(--text3);margin-bottom:8px">⭐ Citizen Rating</div><div style="font-size:36px;font-weight:800;color:var(--orange);font-family:'Playfair Display',serif">4.2</div><div style="font-size:12px;color:var(--text3)">Average from 28 rated complaints</div></div>
+        </div>
+        <div class="panel"><div class="panel-head"><div class="panel-title">📊 Monthly Breakdown</div></div><div class="panel-body"><div class="chart-wrap"><canvas id="chart-perf"></canvas></div></div></div>
+      </div>
+
+      <!-- OFFICERS -->
+      <div id="auth-officers" class="dash-section">
+        <div class="dash-top"><div class="dash-greet"><h2>👥 Department Officers</h2><p>PWD Lucknow — Field Team</p></div><button class="btn-primary" onclick="toast('info','Add Officer','Add officer feature: contact admin')">+ Add Officer</button></div>
+        <div class="officials-grid">
+          <div class="off-card"><div class="off-avatar">MK</div><div class="off-name">Er. Mohan Kumar</div><div class="off-role">Junior Engineer</div><div class="off-dept">Active · 6 assignments</div></div>
+          <div class="off-card"><div class="off-avatar" style="background:linear-gradient(135deg,var(--green),#059669)">PM</div><div class="off-name">Er. Priya Mishra</div><div class="off-role">Junior Engineer</div><div class="off-dept">Active · 4 assignments</div></div>
+          <div class="off-card"><div class="off-avatar" style="background:linear-gradient(135deg,var(--orange),var(--orange-dark))">RS</div><div class="off-name">Er. Rohit Singh</div><div class="off-role">Site Inspector</div><div class="off-dept">On Leave · 0 assignments</div></div>
+          <div class="off-card"><div class="off-avatar" style="background:linear-gradient(135deg,var(--purple),#5B21B6)">AV</div><div class="off-name">Er. Asha Verma</div><div class="off-role">Supervisor</div><div class="off-dept">Active · 8 assignments</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     AUTH MODAL
+══════════════════════════════════════════ -->
+<div class="overlay" id="auth-overlay">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="auth-modal-title">🔐 Login to Nagar Setu</div>
+      <button class="modal-close" onclick="closeModal('auth-overlay')">✕</button>
+    </div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-login" onclick="authTab('login')">Login</button>
+      <button class="auth-tab" id="tab-signup" onclick="authTab('signup')">Register</button>
+    </div>
+
+    <div id="login-form">
+      <div style="margin-bottom:18px">
+        <div style="font-size:13px;font-weight:700;color:var(--text3);margin-bottom:10px">Select your role:</div>
+        <div class="role-btns">
+          <button class="role-btn selected" id="role-citizen" onclick="selectRole('citizen')"><span>👤</span>Citizen</button>
+          <button class="role-btn" id="role-authority" onclick="selectRole('authority')"><span>🏛️</span>Authority</button>
+        </div>
+      </div>
+      <div class="form-group"><label class="form-label">Mobile / Email</label><input type="text" class="form-input" placeholder="Enter registered mobile or email"></div>
+      <div class="form-group"><label class="form-label">Password</label><input type="password" class="form-input" placeholder="Enter password"></div>
+      <button class="btn-primary" style="width:100%;padding:13px;font-size:15px;margin-top:6px" onclick="handleLogin()">🔐 Login</button>
+      <div style="text-align:center;margin-top:14px;font-size:13px;color:var(--text3)">Don't have an account? <a href="#" style="color:var(--blue);font-weight:700" onclick="authTab('signup')">Register here</a></div>
+    </div>
+
+    <div id="signup-form" style="display:none">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Full Name *</label><input type="text" class="form-input" placeholder="As per Aadhaar"></div>
+        <div class="form-group"><label class="form-label">Mobile *</label><input type="tel" class="form-input" placeholder="10-digit number"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Email</label><input type="email" class="form-input" placeholder="Optional"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">District *</label><select class="form-select"><option>Lucknow</option><option>Varanasi</option><option>Agra</option><option>Prayagraj</option><option>Kanpur</option></select></div>
+        <div class="form-group"><label class="form-label">Ward / Village *</label><input type="text" class="form-input" placeholder="Your ward/village"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Password *</label><input type="password" class="form-input" placeholder="Min 8 characters"></div>
+      <button class="btn-primary" style="width:100%;padding:13px;font-size:15px;margin-top:6px" onclick="handleSignup()">✅ Create Account</button>
+    </div>
+
+    <div style="margin-top:14px;padding:12px;background:var(--blue-light);border-radius:var(--radius-sm);font-size:12px;color:var(--text3)">
+      🔒 This is a government platform. Your data is protected under Digital India Privacy Standards.
+    </div>
+  </div>
+</div>
+
+<!-- Track Status Modal -->
+<div class="overlay" id="track-overlay">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">🔍 Track Complaint Status</div>
+      <button class="modal-close" onclick="closeModal('track-overlay')">✕</button>
+    </div>
+    <div class="form-group"><label class="form-label">Enter Complaint ID</label><input type="text" class="form-input" placeholder="e.g. NS-2024-10842" id="track-input"></div>
+    <button class="btn-primary" style="width:100%;padding:13px;font-size:15px" onclick="trackComplaint()">🔍 Track Now</button>
+    <div id="track-result" style="margin-top:18px"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCRIPTS
+══════════════════════════════════════════ -->
+<script>
+// ─── PAGE ROUTING ───
+let currentRole = 'citizen';
+
+function showPage(p) {
+  document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
+  const pg = document.getElementById(p+'-page');
+  if(pg) { pg.classList.add('active'); window.scrollTo(0,0); }
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  const nl = document.getElementById('nl-'+p);
+  if(nl) nl.classList.add('active');
+  // Init charts on services page
+  if(p === 'services') setTimeout(initCharts, 200);
+  if(p === 'authority') setTimeout(initAuthCharts, 200);
+}
+
+function showSection(id) {
+  const el = document.getElementById(id);
+  if(el) el.scrollIntoView({behavior:'smooth'});
+}
+
+// ─── SIDEBAR SECTIONS ───
+function setDashSection(id, btn) {
+  document.querySelectorAll('#citizen-page .dash-section').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('#citizen-page .sb-item').forEach(b => b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+}
+
+function setAuthSection(id, btn) {
+  document.querySelectorAll('#authority-page .dash-section').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('#authority-page .sb-item').forEach(b => b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  if(id === 'auth-stats') setTimeout(initAuthCharts, 200);
+}
+
+// ─── THEME TOGGLE ───
+function toggleTheme() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  document.getElementById('theme-btn').textContent = isDark ? '🌙' : '☀️';
+}
+
+// ─── MOBILE MENU ───
+function toggleMob() { document.getElementById('mob-menu').classList.toggle('open'); }
+
+// ─── MODAL ───
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.overlay').forEach(o => o.addEventListener('click', e => { if(e.target === o) o.classList.remove('open'); }));
+
+// ─── AUTH ───
+function authTab(t) {
+  document.getElementById('login-form').style.display = t === 'login' ? 'block' : 'none';
+  document.getElementById('signup-form').style.display = t === 'signup' ? 'block' : 'none';
+  document.getElementById('tab-login').classList.toggle('active', t === 'login');
+  document.getElementById('tab-signup').classList.toggle('active', t === 'signup');
+  document.getElementById('auth-modal-title').textContent = t === 'login' ? '🔐 Login to Nagar Setu' : '📝 Register on Nagar Setu';
+}
+
+function selectRole(r) {
+  currentRole = r;
+  document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('role-'+r).classList.add('selected');
+}
+
+function handleLogin() {
+  closeModal('auth-overlay');
+  if(currentRole === 'authority') {
+    showPage('authority'); toast('success','Login Successful','Welcome, Er. Suresh Kumar — PWD Dashboard');
+  } else {
+    showPage('citizen'); toast('success','Login Successful','Welcome, Ramesh Kumar! Complaint history loaded.');
+  }
+}
+
+function handleSignup() {
+  closeModal('auth-overlay');
+  toast('success','Registration Successful 🎉','Account created. OTP sent to your mobile.');
+  setTimeout(() => toast('info','Verify OTP','Enter OTP received on your registered mobile'), 2500);
+}
+
+// ─── TOAST ───
+function toast(type, title, msg) {
+  const icons = {success:'✅', info:'ℹ️', error:'❌', warning:'⚠️'};
+  const wrap = document.getElementById('toast-wrap');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerHTML = `<div class="toast-ico">${icons[type]||'🔔'}</div><div class="toast-body"><div class="toast-title">${title}</div><div class="toast-msg">${msg}</div></div><button onclick="this.parentElement.remove()" style="background:none;border:none;font-size:16px;color:var(--text3);cursor:pointer;padding:0 4px">✕</button>`;
+  wrap.appendChild(t);
+  setTimeout(() => { t.style.animation='slideOut 0.4s ease forwards'; setTimeout(()=>t.remove(),400); }, 4500);
+}
+
+// ─── COUNTERS ───
+function animCounter(el, target, suffix='') {
+  let v = 0; const step = target/60;
+  const iv = setInterval(() => {
+    v += step; if(v >= target) { el.textContent = Math.floor(target).toLocaleString()+suffix; clearInterval(iv); return; }
+    el.textContent = Math.floor(v).toLocaleString()+suffix;
+  }, 22);
+}
+
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if(!e.isIntersecting) return;
+    const el = e.target;
+    const t = +el.dataset.target;
+    animCounter(el, t, el.dataset.suffix||'+');
+    io.unobserve(el);
+  });
+}, {threshold:0.4});
+
+document.querySelectorAll('.sb-num[data-target]').forEach(el => io.observe(el));
+
+// Hero counters
+function startHeroCounters() {
+  const targets = [{id:'h-c1',v:4892,s:'+'},{id:'h-c2',v:3641,s:'+'},{id:'h-c3',v:8,s:''},{id:'h-c4',v:214,s:'+'}];
+  targets.forEach(({id,v,s}) => { const el = document.getElementById(id); if(el) animCounter(el,v,s); });
+}
+setTimeout(startHeroCounters, 500);
+
+// ─── KYC TABS ───
+function setKycTab(tab, btn) {
+  document.querySelectorAll('.kyc-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.kyc-content').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('kyc-'+tab).classList.add('active');
+}
+
+// ─── SMART ROUTING ───
+const routeMap = {
+  'PWD': {dept:'🛣️ PWD (Public Works Department)', desc:'Roads, bridges, highways, and public infrastructure', sla:'7–15 days', icon:'🛣️'},
+  'Nagar Nigam': {dept:'🏙️ Nagar Nigam', desc:'Sanitation, street lights, parks, and urban services', sla:'5–10 days', icon:'💡'},
+  'VDO': {dept:'🚰 VDO Office', desc:'Village water supply and rural development', sla:'7–12 days', icon:'🚰'},
+  'BDO': {dept:'🏗️ BDO Office', desc:'Block-level development and drainage projects', sla:'10–20 days', icon:'🏗️'},
+  'Samaj Kalyan': {dept:'🤝 Samaj Kalyan', desc:'Social welfare, pensions, and welfare schemes', sla:'15–21 days', icon:'🤝'},
+  'Pradhan': {dept:'👨‍⚖️ Gram Pradhan', desc:'Village-level governance and local issues', sla:'3–7 days', icon:'👨‍⚖️'},
+  'Vikas Bhawan': {dept:'🏛️ Vikas Bhawan', desc:'District development projects and schemes', sla:'15–30 days', icon:'🏛️'},
+  'DM Office': {dept:'⚖️ DM Office', desc:'Serious complaints and escalations. District Magistrate oversight', sla:'5–10 days', icon:'⚖️'}
+};
+function autoRoute() {
+  const cat = document.getElementById('complaint-cat').value;
+  const el = document.getElementById('routing-result');
+  if(!cat || !routeMap[cat]) { el.innerHTML='<div style="font-size:36px;margin-bottom:8px">🏛️</div><div style="font-size:13px;color:var(--text3)">Select a category above</div>'; return; }
+  const r = routeMap[cat];
+  el.innerHTML = `<div style="font-size:40px;margin-bottom:10px">${r.icon}</div><div style="font-weight:800;font-size:15px;margin-bottom:6px">${r.dept}</div><div style="font-size:12px;color:var(--text3);margin-bottom:10px">${r.desc}</div><div style="background:var(--blue-light);padding:8px 12px;border-radius:var(--radius-sm);font-size:12px;color:var(--blue);font-weight:700">⏱️ Expected SLA: ${r.sla}</div>`;
+  toast('info','Auto-Routed','Your complaint will go to '+r.dept);
+}
+
+// ─── SUBMIT COMPLAINT ───
+function submitComplaint() {
+  const id = 'NS-2024-1' + Math.floor(Math.random()*9000+1000);
+  toast('success','Complaint Submitted! 🎉','Complaint ID: '+id+' — Track via My Complaints');
+  setTimeout(()=>toast('info','Auto-Routed','Complaint sent to PWD Department. Officer will be assigned within 24 hours.'),2000);
+}
+
+// ─── TRACK COMPLAINT ───
+function trackComplaint() {
+  const v = document.getElementById('track-input').value.trim().toUpperCase();
+  const el = document.getElementById('track-result');
+  if(!v) { toast('error','Required','Please enter a complaint ID'); return; }
+  if(v.startsWith('NS')) {
+    el.innerHTML = `<div style="background:var(--bg3);border-radius:var(--radius-sm);padding:16px">
+      <div style="font-size:11px;color:var(--blue);font-weight:700;margin-bottom:8px">COMPLAINT FOUND</div>
+      <div style="font-weight:800;margin-bottom:4px">${v}</div>
+      <div style="font-size:13px;color:var(--text3);margin-bottom:12px">Pothole Repair — Vikas Nagar, Ward 12</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span class="c-badge badge-orange">🔧 In Progress</span>
+        <span class="c-badge badge-blue">Dept: PWD</span>
+        <span class="c-badge badge-blue">SLA: Apr 20, 2026</span>
+      </div>
+    </div>`;
+  } else {
+    el.innerHTML = `<div style="color:var(--red);font-size:13px;text-align:center;padding:16px">❌ No complaint found with ID "${v}". Check the ID and try again.</div>`;
+  }
+}
+
+// ─── CHARTS ───
+let chartsInit = false;
+function initCharts() {
+  if(chartsInit) return; chartsInit = true;
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const gridColor = isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.07)';
+  const textColor = isDark ? '#9CA3AF' : '#6B7280';
+  const defaults = { responsive:true, maintainAspectRatio:false, plugins:{legend:{labels:{color:textColor,font:{family:'Plus Jakarta Sans',size:12}}}}, scales:{x:{grid:{color:gridColor},ticks:{color:textColor}},y:{grid:{color:gridColor},ticks:{color:textColor}}} };
+
+  new Chart(document.getElementById('chart-trend'), {
+    type:'line',
+    data:{
+      labels:['Oct','Nov','Dec','Jan','Feb','Mar','Apr'],
+      datasets:[
+        {label:'Filed',data:[380,420,395,460,510,490,540],borderColor:'#1A56DB',backgroundColor:'rgba(26,86,219,0.08)',tension:0.4,fill:true,pointRadius:4},
+        {label:'Resolved',data:[310,350,340,390,440,420,480],borderColor:'#0DA650',backgroundColor:'rgba(13,166,80,0.05)',tension:0.4,fill:true,pointRadius:4}
+      ]
+    },
+    options:{...defaults,plugins:{...defaults.plugins,legend:{...defaults.plugins.legend,position:'top'}}}
+  });
+
+  new Chart(document.getElementById('chart-dept'), {
+    type:'bar',
+    data:{
+      labels:['PWD','Nagar\nNigam','VDO','BDO','Samaj\nKalyan','Pradhan','Vikas\nBhawan','DM'],
+      datasets:[
+        {label:'Resolved',data:[89,142,67,88,71,55,44,28],backgroundColor:'rgba(13,166,80,0.8)',borderRadius:4},
+        {label:'Pending',data:[14,22,8,14,12,8,6,5],backgroundColor:'rgba(232,119,34,0.8)',borderRadius:4}
+      ]
+    },
+    options:{...defaults,plugins:{...defaults.plugins,legend:{...defaults.plugins.legend,position:'top'}}}
+  });
+
+  new Chart(document.getElementById('chart-status'), {
+    type:'doughnut',
+    data:{
+      labels:['Resolved','Pending','In Progress','SLA Breach'],
+      datasets:[{data:[74.4,17.3,8.3,0],backgroundColor:['#0DA650','#E87722','#1A56DB','#E02424'],borderWidth:0,hoverOffset:4}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:textColor,font:{family:'Plus Jakarta Sans',size:11},padding:12}}}}
+  });
+
+  new Chart(document.getElementById('chart-res'), {
+    type:'bar',
+    data:{
+      labels:['PWD','Nagar Nigam','VDO','BDO','Samaj Kalyan','Pradhan','Vikas Bhawan','DM Office'],
+      datasets:[{label:'Avg. Days',data:[8.4,6.2,7.8,11.3,14.2,4.5,18.7,5.1],backgroundColor:'rgba(26,86,219,0.75)',borderRadius:4,borderSkipped:false}]
+    },
+    options:{...defaults,plugins:{...defaults.plugins,legend:{display:false}},indexAxis:'y'}
+  });
+}
+
+let authChartsInit = false;
+function initAuthCharts() {
+  if(authChartsInit) return; authChartsInit = true;
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const gridColor = isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.07)';
+  const textColor = isDark ? '#9CA3AF' : '#6B7280';
+  const opts = {responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:textColor,font:{family:'Plus Jakarta Sans',size:12}}}},scales:{x:{grid:{color:gridColor},ticks:{color:textColor}},y:{grid:{color:gridColor},ticks:{color:textColor}}}};
+
+  const c1 = document.getElementById('chart-auth-trend');
+  if(c1) new Chart(c1, {type:'bar',data:{labels:['Week 1','Week 2','Week 3','Week 4'],datasets:[{label:'Filed',data:[12,15,10,10],backgroundColor:'rgba(26,86,219,0.7)',borderRadius:4},{label:'Resolved',data:[9,13,8,9],backgroundColor:'rgba(13,166,80,0.7)',borderRadius:4}]},options:{...opts,plugins:{...opts.plugins,legend:{...opts.plugins.legend,position:'top'}}}});
+
+  const c2 = document.getElementById('chart-perf');
+  if(c2) new Chart(c2, {type:'line',data:{labels:['Jan','Feb','Mar','Apr'],datasets:[{label:'Filed',data:[38,42,45,47],borderColor:'#1A56DB',tension:0.4,fill:false,pointRadius:4},{label:'Resolved',data:[29,34,38,31],borderColor:'#0DA650',tension:0.4,fill:false,pointRadius:4},{label:'SLA Breaches',data:[5,4,3,2],borderColor:'#E02424',tension:0.4,fill:false,pointRadius:4}]},options:{...opts,plugins:{...opts.plugins,legend:{...opts.plugins.legend,position:'top'}}}});
+}
+
+// ─── INIT ───
+window.addEventListener('scroll', () => {
+  const n = document.getElementById('navbar');
+  n.style.boxShadow = window.scrollY > 30 ? '0 4px 24px rgba(0,0,0,0.08)' : 'none';
+});
+setTimeout(() => toast('info','Welcome to Nagar Setu 🏛️','District Civic Platform —  Gorakhpur Division, UP'), 1200);
+</script>
+</body>
+</html>

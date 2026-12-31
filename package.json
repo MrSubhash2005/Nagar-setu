@@ -1,0 +1,40 @@
+{
+  "name": "nagar-setu",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NAGAR SETU — Independent Multi-District Smart Civic Governance & Public Complaint Management Platform",
+  "workspaces": [
+    "packages/*",
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev:db": "node scripts/database/start-local-pg.mjs",
+    "dev:api": "npm --workspace=apps/api run dev",
+    "dev:web": "npm --workspace=apps/web run dev",
+    "dev:ai": "python -m uvicorn main:app --app-dir apps/ai-service --host 127.0.0.1 --port 8000 --reload",
+    "build": "npm --workspace=packages/shared run build && npm --workspace=apps/api run build && npm --workspace=apps/web run build",
+    "db:migrate": "npm --workspace=apps/api run db:migrate",
+    "db:push": "npm --workspace=apps/api run db:push",
+    "db:seed": "npm --workspace=apps/api run db:seed",
+    "setup:admin": "npm --workspace=apps/api run setup:admin",
+    "test:api": "npm --workspace=apps/api run test",
+    "test:web": "npm --workspace=apps/web run test",
+    "test:ai": "python -m pytest apps/ai-service/tests -v",
+    "test:e2e": "npx playwright test",
+    "lint": "npm --workspace=apps/api run typecheck && npm --workspace=apps/web run typecheck"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.51.0",
+    "concurrently": "^9.1.2",
+    "embedded-postgres": "^18.7.0-beta.19"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
+    "dotenv": "^18.0.10",
+    "pg": "^8.23.1"
+  }
+}
